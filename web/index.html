@@ -141,7 +141,13 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 .nav{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:center}
 .nav button{font:inherit;font-size:26px;line-height:1;font-weight:700;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--band);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .nav button:hover{background:var(--band);color:#fff}.nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.nav .np{font-size:13px;color:var(--mute);min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums}
+.nav .np{font-size:13px;color:var(--mute);min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav .hand{color:var(--band);opacity:.85}.nav .sw{font-size:10.5px;line-height:1;color:var(--band);font-weight:700}
+@media(hover:hover) and (pointer:fine){.nav .hand,.nav .sw{display:none}}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px}.nb small{font-size:10.5px;line-height:1.1;color:var(--mute);white-space:nowrap}
+.deb{touch-action:pan-y}
+@keyframes swl{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
+.deb.swl>*{animation:swl .22s ease-out}.deb.swr>*{animation:swr .22s ease-out}
 @media(max-width:600px){.nav{margin-left:0;width:100%;justify-content:space-between}}
 .bars{display:grid;gap:12px}
 .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 8.5em;gap:4px 14px;align-items:center}.bar .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -340,7 +346,7 @@ function chart2(){
 function debCard(id,o){
   const gap=o.w1-o.deb,mx=Math.max(o.w0,o.w1,o.deb),pc=v=>Math.max(v/mx*100,2).toFixed(1),need=o.deb/o.w1-1,ok=gap>=0;
   const row=(l,sm,v,col,miss)=>`<div class="bar"><span class="l">${l}<small>${sm}</small></span><span class="t"><span class="f" style="width:${pc(v)}%;background:${col}"></span>${miss&&miss>v?`<span class="miss" style="left:${pc(v)}%;width:${(miss/mx*100-v/mx*100).toFixed(1)}%" title="Lo que falta"></span>`:""}</span><span class="v">${fmt$(v)}</span></div>`;
-  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><span class="np">${o.nav.i} de ${o.nav.n}</span><button type="button" data-nav="1" aria-label="${esc(o.nav.lab)} siguiente">›</button></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto debería cobrar si hubiese seguido la inflación?</h2>
+  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><span class="nb"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><small>anterior</small></span><span class="np"><svg class="hand" viewBox="0 0 56 26" width="50" height="23" aria-hidden="true"><path d="M5 13h11M5 13l4-4M5 13l4 4M51 13H40M51 13l-4-4M51 13l-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="13" r="10" fill="currentColor" opacity=".2"/><circle cx="28" cy="13" r="5.5" fill="currentColor"/></svg><span class="sw">deslizá</span><span>${o.nav.i} de ${o.nav.n}</span></span><span class="nb"><button type="button" data-nav="1" aria-label="Siguiente ${esc(o.nav.lab)}">›</button><small>siguiente ${esc(o.nav.lab)}</small></span></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto debería cobrar si hubiese seguido la inflación?</h2>
   <div class="bars">
     ${row(`Cobraba en ${lab(o.d0)}`,`dato real`,o.w0,"var(--mute)")}
     ${row(`Debería cobrar en ${lab(o.d1)}`,`lo de ${lab(o.d0)} + ${o.V.corto} (${fmtP(o.inf*100)})`,o.deb,"var(--red)")}
@@ -359,7 +365,7 @@ function render(){
   $("k2").textContent=fmtP(c.inf*100);$("k2l").textContent=`${V.corto} · ${lab(S.desde)} a ${lab(S.hasta)}, incluye ${lab(S.desde)}`;
   $("k3").textContent=fmtP(c.real*100);
   $("k4").textContent=(c.w1-c.hoy<0?"−":"+")+fmt$(Math.abs(c.w1-c.hoy));$("k4l").textContent=`Por mes, en ${lab(S.hasta)}: cobra ${fmt$(c.w1)} y debería cobrar ${fmt$(c.hoy)}`;
-  debCard("debA",{nav:{i:ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k)+1,n:ALLC.length,lab:"Cargo"},wk:escName(S.esc),who:nm,wd:[CARGOS[S.esc][S.k][1],`sueldo ${med}`].filter(Boolean).join(" · "),quien:nm,que:`sueldo ${med}`,d0:S.desde,d1:S.hasta,w0:c.w0,w1:c.w1,deb:c.hoy,inf:c.inf,V});
+  debCard("debA",{nav:{i:ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k)+1,n:ALLC.length,lab:"categoría"},wk:escName(S.esc),who:nm,wd:[CARGOS[S.esc][S.k][1],`sueldo ${med}`].filter(Boolean).join(" · "),quien:nm,que:`sueldo ${med}`,d0:S.desde,d1:S.hasta,w0:c.w0,w1:c.w1,deb:c.hoy,inf:c.inf,V});
   $("cTitle").textContent=`${nm}: salario ${med} contra ${V.corto}`;
   $("cSub").textContent=`Salario: base 100 = ${labL(S.desde)}. IPC: base 100 = ${labL(prev(S.desde))}, así la inflación incluye la de ${MESL[+S.desde.slice(5,7)-1]}. El salario es trimestral (puntos); el IPC, mensual. ${c.real<0?`Al cierre, el salario está ${Math.abs(c.real*100).toFixed(1).replace(".",",")}% por debajo de los precios.`:`Al cierre, el salario está ${(c.real*100).toFixed(1).replace(".",",")}% por encima de los precios.`}`;
   $("lgW").textContent=`Salario ${med} · ${nm}`;$("lgP").textContent=V.nombre;
@@ -403,7 +409,7 @@ function renderJ(){
   $("j3").textContent=fmtP(real*100);
   $("j4box").hidden=anom==null;if(anom!=null){$("j4").textContent=fmtP(anom*100);$("j4l").textContent=`Cargo testigo ${S.m==="b"?"bruto":"neto"} · ${CARGOS[ae][+ak][0]} · ${lab(js)} a ${lab(je)}`}
   $("lgJAw").hidden=anom==null;
-  debCard("debJ",{nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"Escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio de jubilaciones y pensiones",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
+  debCard("debJ",{nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio de jubilaciones y pensiones",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
   const gap=anom==null?"":nom<anom?` Los activos del cargo elegido subieron ${fmtP(anom*100)}: la jubilación quedó ${Math.abs(((1+nom)/(1+anom)-1)*100).toFixed(1).replace(".",",")}% atrás.`:` La jubilación subió más que el cargo testigo elegido (${fmtP(anom*100)}).`;
   $("j5").textContent=`${JNAME[J.e]}: el haber promedio ${real<0?"perdió":"ganó"} ${Math.abs(real*100).toFixed(1).replace(".",",")}% contra ${V.corto} entre ${labL(js)} y ${labL(je)}.`;
   $("jNote").textContent=gap.trim();
@@ -442,8 +448,15 @@ function chart3(js,je,ae,ak){
   hit.onpointerleave=()=>{tip.style.display="none";xh.setAttribute("visibility","hidden")};
 }
 
-$("debA").onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const n=ALLC.length,i=ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k),t=ALLC[(i+ +b.dataset.nav+n)%n];S.esc=t[0];S.k=t[1];fillCargo();render();$("debA").querySelector(`[data-nav="${b.dataset.nav}"]`)?.focus()};
-$("debJ").onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const L=JUB.escalafones,n=L.length,i=L.indexOf(J.e);J.e=L[(i+ +b.dataset.nav+n)%n];J.a=null;fillAct();renderJ();$("debJ").querySelector(`[data-nav="${b.dataset.nav}"]`)?.focus()};
+function stepA(d){const n=ALLC.length,i=ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k),t=ALLC[(i+d+n)%n];S.esc=t[0];S.k=t[1];fillCargo();render()}
+function stepJ(d){const L=JUB.escalafones,n=L.length,i=L.indexOf(J.e);J.e=L[(i+d+n)%n];J.a=null;fillAct();renderJ()}
+function anim(el,d){el.classList.remove("swl","swr");void el.offsetWidth;el.classList.add(d>0?"swl":"swr")}
+for(const [id,step] of [["debA",stepA],["debJ",stepJ]]){const el=$(id);
+  el.onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const d=+b.dataset.nav;step(d);anim(el,d);el.querySelector(`[data-nav="${d}"]`)?.focus()};
+  let x0=null,y0=0;
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){const d=dx<0?1:-1;step(d);anim(el,d)}},{passive:true});
+}
 $("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.dataset.e;S.k=+b.dataset.k;fillCargo();render();window.scrollTo({top:0,behavior:"smooth"})};
 // datos crudos
 $("raw").innerHTML=`<tr><th>Cargo</th>${PER.map(p=>`<th>${lab(p)}</th>`).join("")}</tr>`+ESC.flatMap(e=>CARGOS[e].map((c,k)=>`<tr><td style="white-space:nowrap">${escName(e)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</td>${PER.map(p=>`<td class="num">${fmt$(W(p,e,k,"b"))}</td>`).join("")}</tr>`)).join("");
