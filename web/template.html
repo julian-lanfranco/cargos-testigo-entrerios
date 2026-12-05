@@ -335,7 +335,7 @@ const JNAME={GENERAL:"General",MEDICO:"Médico asistencial",SEGURIDAD:"Seguridad
 const J2E={GENERAL:"GENERAL",MEDICO:"SALUD",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUDICIAL:"JUSTICIA",VIAL:"VIAL",ENFERMERIA:"SALUD"};
 const E2J={GENERAL:"GENERAL",SALUD:"MEDICO",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUSTICIA:"JUDICIAL",VIAL:"VIAL"};
 $("fJub").innerHTML=JUB.escalafones.map(e=>`<option value="${e}">${JNAME[e]}</option>`).join("");
-const J={e:null,a:null,d:JP[0],h:JP[JP.length-1]};
+const J={e:"GENERAL",a:null,d:JP.includes("2023-11")?"2023-11":JP[0],h:JP[JP.length-1]};
 const jOpts=()=>JP.map(m=>`<option value="${m}">${labL(m)}</option>`).join("");$("fJD").innerHTML=jOpts();$("fJH").innerHTML=jOpts();
 $("fJD").onchange=e=>{J.d=e.target.value;if(J.h<=J.d)J.h=JP[Math.min(JP.indexOf(J.d)+1,JP.length-1)];if(J.h<=J.d)J.d=JP[JP.length-2];renderJ()};
 $("fJH").onchange=e=>{J.h=e.target.value;if(J.h<=J.d)J.d=JP[Math.max(JP.indexOf(J.h)-1,0)];renderJ()};
@@ -344,7 +344,7 @@ $("fJub").onchange=e=>{J.e=e.target.value;J.a=null;fillAct();renderJ()};
 $("fJAct").onchange=e=>{J.a=e.target.value;renderJ()};
 const JH=(m,e)=>JUB.data[m]?.[e]?.[1];
 function renderJ(){
-  if(!J.e){J.e=E2J[S.esc]||"GENERAL";fillAct()}
+  if(J.a===null)fillAct();
   $("fJub").value=J.e;
   $("fJD").value=J.d;$("fJH").value=J.h;
   const V=VARS[S.v],P=V.serie,js=J.d,je=J.h;
