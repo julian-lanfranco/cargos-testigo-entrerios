@@ -143,8 +143,6 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 .nav button:hover{background:var(--band);color:#fff}.nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .nav .np{font-size:13px;color:var(--mute);min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:1px}
 .nb{display:flex;flex-direction:column;align-items:center;gap:2px}.nb small{font-size:10.5px;line-height:1.1;color:var(--mute);white-space:nowrap}
-.deb{touch-action:pan-y}
-.deb{will-change:transform}
 @media(max-width:600px){.nav{margin-left:0;width:100%;justify-content:space-between}}
 .bars{display:grid;gap:12px}
 .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 8.5em;gap:4px 14px;align-items:center}.bar .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -447,20 +445,8 @@ function chart3(js,je,ae,ak){
 
 function stepA(d){const n=ALLC.length,i=ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k),t=ALLC[(i+d+n)%n];S.esc=t[0];S.k=t[1];fillCargo();render()}
 function stepJ(d){const L=JUB.escalafones,n=L.length,i=L.indexOf(J.e);J.e=L[(i+d+n)%n];J.a=null;fillAct();renderJ()}
-const RM=matchMedia("(prefers-reduced-motion: reduce)");
-function slide(el,d,step,from=0){
-  if(RM.matches){el.style.transform="";step(d);return}
-  const W=el.offsetWidth;el.style.transform="";
-  const out=el.animate([{transform:`translateX(${from}px)`,opacity:1},{transform:`translateX(${-d*W*0.6}px) rotate(${-d*2}deg)`,opacity:0}],{duration:170,easing:"cubic-bezier(.4,0,1,1)"});
-  out.onfinish=()=>{step(d);el.animate([{transform:`translateX(${d*W*0.6}px) rotate(${d*2}deg)`,opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"cubic-bezier(0,0,.2,1)"})};
-}
 for(const [id,step] of [["debA",stepA],["debJ",stepJ]]){const el=$(id);
   el.onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const d=+b.dataset.nav;step(d);el.querySelector(`[data-nav="${d}"]`)?.focus()};
-  let x0=null,y0=0,dx=0,horiz=null;
-  el.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest("[data-nav]")){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;horiz=null},{passive:true});
-  el.addEventListener("touchmove",e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(horiz==null&&(Math.abs(dx)>8||Math.abs(dy)>8))horiz=Math.abs(dx)>Math.abs(dy);if(horiz&&!RM.matches)el.style.transform=`translateX(${dx*0.7}px) rotate(${dx*0.01}deg)`},{passive:true});
-  const end=()=>{if(x0==null)return;x0=null;if(horiz&&Math.abs(dx)>50){slide(el,dx<0?1:-1,step,dx*0.7)}else if(el.style.transform){const f=el.style.transform;el.style.transform="";el.animate([{transform:f},{transform:"none"}],{duration:180,easing:"ease-out"})}};
-  el.addEventListener("touchend",end,{passive:true});el.addEventListener("touchcancel",end,{passive:true});
 }
 $("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.dataset.e;S.k=+b.dataset.k;fillCargo();render();window.scrollTo({top:0,behavior:"smooth"})};
 // datos crudos
