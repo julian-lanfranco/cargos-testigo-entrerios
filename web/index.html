@@ -115,7 +115,7 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
   <label >Desde<select id="fDesde"></select></label>
   <label >Hasta<select id="fHasta"></select></label>
   <label>Variable de comparación<select id="fVar"></select></label>
-  <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
+  <label>Medida<span class="seg" id="fMed"><button data-v="n" aria-pressed="true">Neto</button><button data-v="b" aria-pressed="false">Bruto</button></span></label>
 </div></nav>
 
 <style>
@@ -238,11 +238,11 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 <section class="band adv-only" style="padding-top:0"><div class="wrap">
   <h2>Metodología y fuentes</h2>
   <div class="meth">
-    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Se toma el <b>sueldo bruto</b> (C = A + B) y el <b>neto</b> (E = C − aportes). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
+    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Por defecto se usa el <b>sueldo neto</b> o de bolsillo (E = bruto − aportes personales); en Avanzado se puede pasar al <b>bruto</b> (C = A + B). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
     <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
     <p><b>¿Cuánto debería cobrar?</b> Es el sueldo (o haber) del mes «Desde» multiplicado por la inflación del período. La diferencia contra lo que cobra de verdad es lo que le falta por mes para empatar con la inflación; el aumento necesario es cuánto debería subir hoy para recuperar el poder de compra del inicio.</p><p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
     <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
-    <p><b>Jubilaciones.</b> Haber promedio de jubilaciones y pensiones por escalafón, de los Cuadros 1.2 y 1.3 del Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos. A diferencia del cargo testigo, el promedio también cambia por la entrada y salida de beneficiarios, no solo por los aumentos. Los informes de marzo 2023 a marzo 2025 (salvo junio y noviembre 2023) ya no están publicados en el sitio de la Caja, así que solo se pueden elegir los meses con informe; el tramo sin datos intermedios se dibuja con línea punteada. La comparación con el cargo testigo aparece solo cuando hay cargo testigo en los dos meses elegidos (marzo, junio, septiembre y diciembre).</p><p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a> · <a href="https://www.cajajper.gov.ar/secciones/estadisticas/">Caja de Jubilaciones · Informes estadísticos</a>.</p>
+    <p><b>Jubilaciones.</b> Haber promedio de jubilaciones y pensiones por escalafón, de los Cuadros 1.2 y 1.3 del Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos. La Caja publica el haber promedio sin descontar aportes, así que en jubilaciones no hay versión neta. A diferencia del cargo testigo, el promedio también cambia por la entrada y salida de beneficiarios, no solo por los aumentos. Los informes de marzo 2023 a marzo 2025 (salvo junio y noviembre 2023) ya no están publicados en el sitio de la Caja, así que solo se pueden elegir los meses con informe; el tramo sin datos intermedios se dibuja con línea punteada. La comparación con el cargo testigo aparece solo cuando hay cargo testigo en los dos meses elegidos (marzo, junio, septiembre y diciembre).</p><p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a> · <a href="https://www.cajajper.gov.ar/secciones/estadisticas/">Caja de Jubilaciones · Informes estadísticos</a>.</p>
   </div>
   <details><summary>Ver datos de todos los cargos (sueldo bruto, $ corrientes)</summary><div class="scroll"><table class="tbl" id="raw"></table></div></details>
 </div></section>
@@ -269,7 +269,7 @@ for(const [k,meta] of Object.entries(IPC.series)){const i=k==="nacional"?1:2;VAR
 const MONTHS=IPC.data.map(d=>d[0].slice(0,7));
 // Criterio: la inflación del período incluye la del mes «Desde» → la base de precios es el mes anterior
 const prev=m=>MONTHS[MONTHS.indexOf(m)-1];
-const S={esc:"GENERAL",k:0,desde:"2023-12",hasta:PER[PER.length-1],v:"ipc_nacional",m:"b"};
+const S={esc:"GENERAL",k:0,desde:"2023-12",hasta:PER[PER.length-1],v:"ipc_nacional",m:"n"};
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
