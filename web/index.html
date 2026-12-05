@@ -455,7 +455,7 @@ function slide(el,d,step,from=0){
   out.onfinish=()=>{step(d);el.animate([{transform:`translateX(${d*W*0.6}px) rotate(${d*2}deg)`,opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"cubic-bezier(0,0,.2,1)"})};
 }
 for(const [id,step] of [["debA",stepA],["debJ",stepJ]]){const el=$(id);
-  el.onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const d=+b.dataset.nav;slide(el,d,step)};
+  el.onclick=e=>{const b=e.target.closest("[data-nav]");if(!b)return;const d=+b.dataset.nav;step(d);el.querySelector(`[data-nav="${d}"]`)?.focus()};
   let x0=null,y0=0,dx=0,horiz=null;
   el.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest("[data-nav]")){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;horiz=null},{passive:true});
   el.addEventListener("touchmove",e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(horiz==null&&(Math.abs(dx)>8||Math.abs(dy)>8))horiz=Math.abs(dx)>Math.abs(dy);if(horiz&&!RM.matches)el.style.transform=`translateX(${dx*0.7}px) rotate(${dx*0.01}deg)`},{passive:true});
