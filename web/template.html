@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cargos testigo vs IPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk of a provincial newspaper — sober, exact, the finding first.
+   IDEA: a payslip ("recibo de sueldo") checked against the price index, line by line.
+   PICTURE: two indexed lines from a common base — salary vs prices — the gap is the story.
+   COLOUR and TYPE: Entre Ríos blue as the field, white paper, red for prices; Archivo (the provincial portal's own face).
+   LAYOUT: blue title band with live figures, controls row, big chart, then ranking, quarterly table, method. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1522);--paper:light-dark(#fff,#142033);--ink:light-dark(#122033,#e8eef6);--mute:light-dark(#5b6878,#9aa8ba);--line:light-dark(#dfe5ee,#26354b);--blue:light-dark(#1b64be,#4c94ec);--band:light-dark(#0f4a96,#0b2a52);--red:light-dark(#d7263d,#f0606f);--grid:light-dark(#edf1f6,#1d2a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .kick{opacity:.8;font-size:14px;margin:0 0 8px}
+.top h1{font-size:clamp(28px,4.2vw,48px);max-width:24ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
+.kpi{background:var(--band);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;opacity:.85}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top"><div class="wrap">
+  <p class="kick">Provincia de Entre Ríos · Cargos testigo frente a la inflación</p>
+  <h1 id="title">Salarios de cargos testigo comparados con el IPC</h1>
+  <div class="kpis">
+    <div class="kpi"><b id="k1">–</b><span id="k1l">Aumento nominal del salario</span></div>
+    <div class="kpi"><b id="k2">–</b><span id="k2l">Inflación (IPC) del período</span></div>
+    <div class="kpi"><b id="k3">–</b><span>Variación real (poder de compra)</span></div>
+    <div class="kpi"><b id="k4">–</b><span id="k4l">Salario de inicio actualizado por inflación</span></div>
+  </div>
+</div></header>
+
+<style>
+.ctl{background:var(--paper);border-bottom:1px solid var(--line);padding-block:14px;position:sticky;top:0;z-index:5}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:1 1 150px}
+.ctl select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}
+.ctl select:focus-visible,.seg button:focus-visible,.rk button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctl .wide{flex:2 1 260px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:44px}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:900px){.ctl{position:static}}
+</style>
+<nav class="band ctl" aria-label="Filtros"><div class="wrap">
+  <label>Escalafón<select id="fEsc"></select></label>
+  <label class="wide">Cargo<select id="fCargo"></select></label>
+  <label>Desde<select id="fDesde"></select></label>
+  <label>Hasta<select id="fHasta"></select></label>
+  <label>Variable de comparación<select id="fVar"></select></label>
+  <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
+</div></nav>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,28px)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:3}
+.tip b{font-variant-numeric:tabular-nums}
+svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band"><div class="wrap">
+  <div class="card">
+    <h2 id="cTitle">Índice salario vs IPC</h2>
+    <p class="sub" id="cSub"></p>
+    <div class="legend"><span><i style="background:var(--blue)"></i><span id="lgW">Salario del cargo</span></span><span><i style="background:var(--red)"></i><span id="lgP">IPC</span></span></div>
+    <div class="fig" id="f1"><svg id="s1" role="img" aria-label="Evolución indexada del salario y del IPC"></svg><div class="tip" id="t1"></div></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h2>Salario real, trimestre a trimestre</h2>
+      <p class="sub">Índice real = salario indexado ÷ IPC indexado (desde el mes previo al inicio). Debajo de 100, el cargo compra menos que con los precios previos al inicio.</p>
+      <div class="fig" id="f2" style="min-height:280px"><svg id="s2" role="img" aria-label="Índice de salario real por trimestre"></svg><div class="tip" id="t2"></div></div>
+    </div>
+    <div class="card">
+      <h2>Detalle trimestral</h2>
+      <p class="sub" id="tSub">Montos en pesos corrientes del cargo seleccionado.</p>
+      <div class="scroll"><table class="tbl" id="tbl"></table></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.rk{display:grid;gap:2px}
+.rk button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;min-height:40px}
+.rk button:hover,.rk button[aria-current=true]{background:var(--bg)}
+.rk button[aria-current=true] .nm{font-weight:700}
+.rk .nm{font-size:14px;line-height:1.25}.rk .nm small{display:block;color:var(--mute);font-size:12px}
+.rk .tr{position:relative;height:14px}.rk .z{position:absolute;top:-4px;bottom:-4px;border-left:1px solid var(--mute)}
+.rk .br{position:absolute;top:0;height:14px;border-radius:3px}
+.rk .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+@media(max-width:600px){.rk button{grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px}}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tbl th{font-weight:500;color:var(--mute);text-align:right;font-size:13px}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:nowrap}
+.neg{color:var(--red)}.pos{color:var(--blue)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2 id="rTitle">Ranking de los 26 cargos testigo</h2>
+  <p class="sub" id="rSub"></p>
+  <div class="rk" id="rk"></div>
+</div></section>
+
+<style>.meth{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}.meth p{margin:0 0 12px;break-inside:avoid}.meth b{color:var(--ink)}a{color:var(--blue)}details{margin-top:14px}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Metodología y fuentes</h2>
+  <div class="meth">
+    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Se toma el <b>sueldo bruto</b> (C = A + B) y el <b>neto</b> (E = C − aportes). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
+    <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
+    <p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
+    <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
+    <p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a>.</p>
+  </div>
+  <details><summary>Ver datos de todos los cargos (sueldo bruto, $ corrientes)</summary><div class="scroll"><table class="tbl" id="raw"></table></div></details>
+</div></section>
+</main>
+
+<script>
+{
+const RAW=/*CARGOS*/null, IPC=/*IPC*/null;
+const CARGOS={
+ GENERAL:[["Categoría 10 · inicial","sin antigüedad, 30 hs"],["Categoría 6 · mediana","10 años, 30 hs"],["Categoría 2 · máxima (jefe de división)","15 años, 35 hs"],["Categoría 1 · jefe de departamento","20 años, 35 hs"]],
+ SEGURIDAD:[["Agente (517)","1 a 4 años"],["Cabo (516)","5 años"],["Oficial inspector (507)","10 años"],["Comisario inspector · jefe de comisarías (502)","20 años"]],
+ SALUD:[["Enfermera auxiliar · Cat 8, tramo B","5 años"],["Enfermera profesional · Cat 1, tramo A","10 años"],["Médico asistente · Cat 11","10 años"],["Jefe de servicio · Cat 4","20 años"]],
+ JUSTICIA:[["Auxiliar ayudante (334)",""],["Escribiente (326)",""],["Jefe de despacho (320)",""],["Director agrup. administrativo (314)",""],["Secretario de juzgado 1ª instancia (310)",""],["Juez de 1ª instancia (305)",""]],
+ VIAL:[["Obrero equipista · clase X","5 años"],["Administrativo jefe de división II · clase XV","10 años"],["Técnico jefe de división II · clase XV","10 años"],["Profesional jefe de sección · clase XIV","20 años"]],
+ DOCENTE:[["Maestro de grado jornada simple","sin antigüedad"],["Maestro de grado jornada simple","10 años"],["Profesor 15 hs cátedra · secundario","10 años"],["Profesor 12 hs cátedra · superior","10 años"]]};
+const ESC=Object.keys(CARGOS), escName=e=>e[0]+e.slice(1).toLowerCase();
+const PER=Object.keys(RAW).sort();
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const lab=p=>MES[+p.slice(5,7)-1]+"-"+p.slice(2,4), labL=p=>MESL[+p.slice(5,7)-1]+" "+p.slice(0,4);
+// Variables de comparación: agregar aquí nuevas series (RIPTE, CBT, dólar...) con el mismo formato {nombre, corto, serie:{'AAAA-MM':valor}}
+const VARS={};
+for(const [k,meta] of Object.entries(IPC.series)){const i=k==="nacional"?1:2;VARS["ipc_"+k]={nombre:meta.nombre,corto:k==="nacional"?"IPC nacional":"IPC Pampeana",id:meta.id,serie:Object.fromEntries(IPC.data.map(d=>[d[0].slice(0,7),d[i]]))}}
+const MONTHS=IPC.data.map(d=>d[0].slice(0,7));
+// Criterio: la inflación del período incluye la del mes «Desde» → la base de precios es el mes anterior
+const prev=m=>MONTHS[MONTHS.indexOf(m)-1];
+const S={esc:"GENERAL",k:0,desde:PER[0],hasta:PER[PER.length-1],v:"ipc_nacional",m:"b"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("ctipc")||"{}"))}catch(e){}
+const $=id=>document.getElementById(id);
+const fmtP=x=>(x>0?"+":"")+x.toLocaleString("es-AR",{maximumFractionDigits:1,minimumFractionDigits:1})+"%";
+const fmt$=x=>"$ "+Math.round(x).toLocaleString("es-AR");
+const fmtM=x=>"$ "+(x/1e6).toLocaleString("es-AR",{maximumFractionDigits:2,minimumFractionDigits:2})+" M";
+const W=(p,e,k,m)=>{const r=RAW[p]?.[e];return r?r[m][k]:null};
+const calc=(e,k)=>{const P=VARS[S.v].serie,w0=W(S.desde,e,k,S.m),w1=W(S.hasta,e,k,S.m),p0=P[prev(S.desde)],p1=P[S.hasta];const nom=w1/w0-1,inf=p1/p0-1;return{w0,w1,nom,inf,real:(1+nom)/(1+inf)-1,hoy:w0*p1/p0}};
+// selects
+$("fEsc").innerHTML=ESC.map(e=>`<option value="${e}">${escName(e)}</option>`).join("");
+$("fVar").innerHTML=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.corto}</option>`).join("");
+const perOpts=()=>PER.map(p=>`<option value="${p}">${labL(p)}</option>`).join("");
+$("fDesde").innerHTML=perOpts();$("fHasta").innerHTML=perOpts();
+const fillCargo=()=>{$("fCargo").innerHTML=CARGOS[S.esc].map((c,i)=>`<option value="${i}">${c[0]}${c[1]?" — "+c[1]:""}</option>`).join("")};
+const save=()=>{try{localStorage.setItem("ctipc",JSON.stringify(S))}catch(e){}};
+$("fEsc").onchange=e=>{S.esc=e.target.value;S.k=0;fillCargo();render()};
+$("fCargo").onchange=e=>{S.k=+e.target.value;render()};
+$("fDesde").onchange=e=>{S.desde=e.target.value;if(S.hasta<=S.desde)S.hasta=PER[Math.min(PER.indexOf(S.desde)+1,PER.length-1)];render()};
+$("fHasta").onchange=e=>{S.hasta=e.target.value;if(S.hasta<=S.desde)S.desde=PER[Math.max(PER.indexOf(S.hasta)-1,0)];render()};
+$("fVar").onchange=e=>{S.v=e.target.value;render()};
+$("fMed").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.m=b.dataset.v;render()};
+
+function chart1(){
+  const s=$("s1"),tip=$("t1"),Wd=s.clientWidth,H=s.clientHeight,narrow=Wd<520;
+  const P=VARS[S.v].serie,ms=MONTHS.filter(m=>m>=prev(S.desde)&&m<=S.hasta),qs=PER.filter(p=>p>=S.desde&&p<=S.hasta);
+  const ip=ms.map(m=>P[m]/P[prev(S.desde)]*100),w0=W(S.desde,S.esc,S.k,S.m),wi=qs.map(q=>W(q,S.esc,S.k,S.m)/w0*100);
+  const mx=Math.max(...ip,...wi)*1.06,L=narrow?38:50,R=narrow?10:90,T=10,B=28;
+  const x=i=>L+(Wd-L-R)*i/Math.max(ms.length-1,1),y=v=>T+(H-T-B)*(1-(v-0)/(mx-0));
+  const step=Math.pow(10,Math.floor(Math.log10(mx/4)));const st=[1,2,2.5,5,10].map(f=>f*step).find(v=>mx/v<=6);
+  let g="";for(let v=0;v<=mx;v+=st)g+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
+  g+=`<line x1="${L}" x2="${Wd-R}" y1="${y(100)}" y2="${y(100)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  const every=Math.ceil(ms.length/(narrow?4:9));ms.forEach((m,i)=>{if(i%every===0||i===ms.length-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab(m)}</text>`});
+  const pIdx=ms.map((m,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(ip[i]).toFixed(1)}`).join("");
+  const wPts=qs.map((q,j)=>[x(ms.indexOf(q)),y(wi[j])]);
+  g+=`<path d="${pIdx}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
+  g+=`<path d="${wPts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  g+=wPts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--blue)" stroke="var(--paper)" stroke-width="2"/>`).join("");
+  if(!narrow){const li=ms.length-1,lw=wPts[wPts.length-1];let yp=y(ip[li]),yw=lw[1];if(Math.abs(yp-yw)<16){if(yp<yw)yw=yp+16;else yp=yw+16}
+    g+=`<text x="${x(li)+8}" y="${yp+4}" style="fill:var(--red);font-weight:700">${VARS[S.v].corto.split(" ")[0]} ${Math.round(ip[li])}</text><text x="${lw[0]+8}" y="${yw+4}" style="fill:var(--blue);font-weight:700">Salario ${Math.round(wi[wi.length-1])}</text>`}
+  g+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/><rect x="${L}" y="0" width="${Wd-L-R}" height="${H}" fill="transparent" id="hit"/>`;
+  s.innerHTML=g;
+  const hit=s.querySelector("#hit"),xh=s.querySelector("#xh");
+  hit.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(ms.length-1,Math.round((ev.clientX-r.left-L)/((Wd-L-R)/Math.max(ms.length-1,1))))),m=ms[i];
+    xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));xh.setAttribute("visibility","visible");
+    let q=qs.filter(p=>p<=m).pop(),wv=q?W(q,S.esc,S.k,S.m)/w0*100:null;
+    tip.innerHTML=`<b>${labL(m)}</b><br><span style="color:var(--red)">●</span> ${VARS[S.v].corto}: <b>${ip[i].toFixed(1)}</b>`+(q?`<br><span style="color:var(--blue)">●</span> Salario (${lab(q)}): <b>${wv.toFixed(1)}</b><br>Real: <b>${(wv/ip[i]*100).toFixed(1)}</b>`:`<br>Base de precios (mes previo al inicio)`);
+    tip.style.display="block";const tx=x(i)+12,tw=tip.offsetWidth;tip.style.left=(tx+tw>Wd?x(i)-tw-12:tx)+"px";tip.style.top="8px"};
+  hit.onpointerleave=()=>{tip.style.display="none";xh.setAttribute("visibility","hidden")};
+}
+function chart2(){
+  const s=$("s2"),tip=$("t2"),Wd=s.clientWidth,H=s.clientHeight,P=VARS[S.v].serie,qs=PER.filter(p=>p>=S.desde&&p<=S.hasta),w0=W(S.desde,S.esc,S.k,S.m);
+  const rv=qs.map(q=>W(q,S.esc,S.k,S.m)/w0/(P[q]/P[prev(S.desde)])*100);
+  const lo=Math.min(...rv,100),hi=Math.max(...rv,100),pad=(hi-lo)*.12||5,a=lo-pad,b=hi+pad,L=34,T=8,B=26;
+  const y=v=>T+(H-T-B)*(1-(v-a)/(b-a)),bw=(Wd-L)/qs.length,narrow=Wd<520;
+  let g="";[a,100,b].forEach(v=>{const vv=Math.round(v);g+=`<text x="${L-6}" y="${y(vv)+4}" text-anchor="end">${vv}</text>`});
+  g+=`<line x1="${L}" x2="${Wd}" y1="${y(100)}" y2="${y(100)}" stroke="var(--mute)"/>`;
+  rv.forEach((v,i)=>{const x0=L+i*bw+2,w=Math.max(bw-4,2),y1=Math.min(y(v),y(100)),h=Math.max(Math.abs(y(v)-y(100)),1.5);
+    g+=`<rect x="${x0}" y="${y1}" width="${w}" height="${h}" rx="2" fill="${v>=100?"var(--blue)":"var(--red)"}" data-i="${i}"/>`;
+    if(!narrow||i%2===0)g+=`<text x="${x0+w/2}" y="${H-8}" text-anchor="middle">${narrow?lab(qs[i]).slice(0,3):lab(qs[i])}</text>`});
+  s.innerHTML=g;
+  s.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.floor((ev.clientX-r.left-L)/bw);if(i<0||i>=qs.length){tip.style.display="none";return}
+    tip.innerHTML=`<b>${labL(qs[i])}</b><br>Índice real: <b>${rv[i].toFixed(1)}</b> (${fmtP(rv[i]-100)})`;tip.style.display="block";
+    const tx=L+i*bw+bw/2,tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(tx-tw/2,0),Wd-tw)+"px";tip.style.top="4px"};
+  s.onpointerleave=()=>tip.style.display="none";
+}
+function render(){
+  save();$("fEsc").value=S.esc;$("fCargo").value=S.k;$("fDesde").value=S.desde;$("fHasta").value=S.hasta;$("fVar").value=S.v;
+  for(const b of $("fMed").children)b.setAttribute("aria-pressed",b.dataset.v===S.m);
+  const V=VARS[S.v],c=calc(S.esc,S.k),med=S.m==="b"?"bruto":"neto",nm=CARGOS[S.esc][S.k][0];
+  const all=ESC.flatMap(e=>CARGOS[e].map((x,k)=>({e,k,nm:x[0],det:x[1],...calc(e,k)})));
+  const lost=all.filter(r=>r.real<0).length;
+  $("title").textContent=lost===all.length?`Los ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:lost===0?`Los ${all.length} cargos testigo le ganaron a la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:`${lost} de ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`;
+  $("k1").textContent=fmtP(c.nom*100);$("k1l").textContent=`Aumento nominal · ${escName(S.esc)}, ${nm}`;
+  $("k2").textContent=fmtP(c.inf*100);$("k2l").textContent=`${V.corto} · ${lab(S.desde)} a ${lab(S.hasta)}, incluye ${lab(S.desde)}`;
+  $("k3").textContent=fmtP(c.real*100);
+  $("k4").textContent=fmt$(c.hoy);$("k4l").textContent=`Sueldo ${med} de ${lab(S.desde)} actualizado por inflación a ${lab(S.hasta)} · cobra ${fmt$(c.w1)}`;
+  $("cTitle").textContent=`${nm}: salario ${med} contra ${V.corto}`;
+  $("cSub").textContent=`Salario: base 100 = ${labL(S.desde)}. IPC: base 100 = ${labL(prev(S.desde))}, así la inflación incluye la de ${MESL[+S.desde.slice(5,7)-1]}. El salario es trimestral (puntos); el IPC, mensual. ${c.real<0?`Al cierre, el salario está ${Math.abs(c.real*100).toFixed(1).replace(".",",")}% por debajo de los precios.`:`Al cierre, el salario está ${(c.real*100).toFixed(1).replace(".",",")}% por encima de los precios.`}`;
+  $("lgW").textContent=`Salario ${med} · ${nm}`;$("lgP").textContent=V.nombre;
+  // tabla trimestral
+  const qs=PER.filter(p=>p>=S.desde&&p<=S.hasta);
+  $("tbl").innerHTML=`<tr><th>Mes</th><th>Sueldo ${med}</th><th>Var. salario</th><th>Var. ${V.corto.split(" ")[0]}</th><th>Real</th></tr>`+qs.map((q,i)=>{const w=W(q,S.esc,S.k,S.m);if(!i){const d0=V.serie[q]/V.serie[prev(q)]-1,r0=100/(1+d0);return`<tr><td>${lab(q)}</td><td class="num">${fmt$(w)}</td><td class="num">–</td><td class="num">${fmtP(d0*100)}</td><td class="num ${r0<100?"neg":"pos"}">${r0.toFixed(1).replace(".",",")}</td></tr>`}
+    const pq=qs[i-1],dw=w/W(pq,S.esc,S.k,S.m)-1,dp=V.serie[q]/V.serie[pq]-1,ri=w/c.w0/(V.serie[q]/V.serie[prev(S.desde)])*100;
+    return`<tr><td>${lab(q)}</td><td class="num">${fmt$(w)}</td><td class="num">${fmtP(dw*100)}</td><td class="num">${fmtP(dp*100)}</td><td class="num ${ri<100?"neg":"pos"}">${ri.toFixed(1).replace(".",",")}</td></tr>`}).join("");
+  $("tSub").textContent=`Sueldo ${med} en pesos corrientes. Variaciones contra el trimestre anterior.`;
+  // ranking
+  all.sort((a,b)=>b.real-a.real);const lo=Math.min(0,...all.map(r=>r.real)),hi=Math.max(0,...all.map(r=>r.real)),span=(hi-lo)||1,z=-lo/span*100;
+  $("rTitle").textContent=`Ranking de los ${all.length} cargos testigo por variación real`;
+  $("rSub").textContent=`Sueldo ${med}, ${labL(S.desde)} a ${labL(S.hasta)}, deflactado por ${V.corto}. Tocá un cargo para verlo arriba.`;
+  $("rk").innerHTML=all.map(r=>{const w=Math.abs(r.real)/span*100;return`<button data-e="${r.e}" data-k="${r.k}" aria-current="${r.e===S.esc&&r.k===S.k}"><span class="nm">${r.nm}<small>${escName(r.e)}${r.det?" · "+r.det:""}</small></span><span class="tr"><span class="br" style="${r.real<0?`right:${100-z}%;width:${w}%;background:var(--red)`:`left:${z}%;width:${w}%;background:var(--blue)`}"></span><span class="z" style="left:${z}%"></span></span><span class="v ${r.real<0?"neg":"pos"}">${fmtP(r.real*100)}</span></button>`}).join("");
+  chart1();chart2();
+}
+$("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.dataset.e;S.k=+b.dataset.k;fillCargo();render();window.scrollTo({top:0,behavior:"smooth"})};
+// datos crudos
+$("raw").innerHTML=`<tr><th>Cargo</th>${PER.map(p=>`<th>${lab(p)}</th>`).join("")}</tr>`+ESC.flatMap(e=>CARGOS[e].map((c,k)=>`<tr><td style="white-space:nowrap">${escName(e)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</td>${PER.map(p=>`<td class="num">${fmt$(W(p,e,k,"b"))}</td>`).join("")}</tr>`)).join("");
+$("ipcIds").textContent=Object.values(VARS).map(v=>v.id).join(", ");$("ipcLast").textContent=labL(MONTHS[MONTHS.length-1]);
+if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde=PER[0];if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
+fillCargo();render();
+const ro=new ResizeObserver(()=>{chart1();chart2()});ro.observe($("f1"));ro.observe($("f2"));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cargos testigo vs IPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk of a provincial newspaper — sober, exact, the finding first.
+   IDEA: a payslip ("recibo de sueldo") checked against the price index, line by line.
+   PICTURE: two indexed lines from a common base — salary vs prices — the gap is the story.
+   COLOUR and TYPE: Entre Ríos blue as the field, white paper, red for prices; Archivo (the provincial portal's own face).
+   LAYOUT: blue title band with live figures, controls row, big chart, then ranking, quarterly table, method. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1522);--paper:light-dark(#fff,#142033);--ink:light-dark(#122033,#e8eef6);--mute:light-dark(#5b6878,#9aa8ba);--line:light-dark(#dfe5ee,#26354b);--blue:light-dark(#1b64be,#4c94ec);--band:light-dark(#0f4a96,#0b2a52);--red:light-dark(#d7263d,#f0606f);--grid:light-dark(#edf1f6,#1d2a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .kick{opacity:.8;font-size:14px;margin:0 0 8px}
+.top h1{font-size:clamp(28px,4.2vw,48px);max-width:24ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
+.kpi{background:var(--band);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;opacity:.85}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top"><div class="wrap">
+  <p class="kick">Provincia de Entre Ríos · Cargos testigo frente a la inflación</p>
+  <h1 id="title">Salarios de cargos testigo comparados con el IPC</h1>
+  <div class="kpis">
+    <div class="kpi"><b id="k1">–</b><span id="k1l">Aumento nominal del salario</span></div>
+    <div class="kpi"><b id="k2">–</b><span id="k2l">Inflación (IPC) del período</span></div>
+    <div class="kpi"><b id="k3">–</b><span>Variación real (poder de compra)</span></div>
+    <div class="kpi"><b id="k4">–</b><span id="k4l">Salario de inicio actualizado por inflación</span></div>
+  </div>
+</div></header>
+
+<style>
+.ctl{background:var(--paper);border-bottom:1px solid var(--line);padding-block:14px;position:sticky;top:0;z-index:5}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:1 1 150px}
+.ctl select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}
+.ctl select:focus-visible,.seg button:focus-visible,.rk button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctl .wide{flex:2 1 260px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:44px}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:900px){.ctl{position:static}}
+</style>
+<nav class="band ctl" aria-label="Filtros"><div class="wrap">
+  <label>Escalafón<select id="fEsc"></select></label>
+  <label class="wide">Cargo<select id="fCargo"></select></label>
+  <label>Desde<select id="fDesde"></select></label>
+  <label>Hasta<select id="fHasta"></select></label>
+  <label>Variable de comparación<select id="fVar"></select></label>
+  <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
+</div></nav>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,28px)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:3}
+.tip b{font-variant-numeric:tabular-nums}
+svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band"><div class="wrap">
+  <div class="card">
+    <h2 id="cTitle">Índice salario vs IPC</h2>
+    <p class="sub" id="cSub"></p>
+    <div class="legend"><span><i style="background:var(--blue)"></i><span id="lgW">Salario del cargo</span></span><span><i style="background:var(--red)"></i><span id="lgP">IPC</span></span></div>
+    <div class="fig" id="f1"><svg id="s1" role="img" aria-label="Evolución indexada del salario y del IPC"></svg><div class="tip" id="t1"></div></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h2>Salario real, trimestre a trimestre</h2>
+      <p class="sub">Índice real = salario indexado ÷ IPC indexado (desde el mes previo al inicio). Debajo de 100, el cargo compra menos que con los precios previos al inicio.</p>
+      <div class="fig" id="f2" style="min-height:280px"><svg id="s2" role="img" aria-label="Índice de salario real por trimestre"></svg><div class="tip" id="t2"></div></div>
+    </div>
+    <div class="card">
+      <h2>Detalle trimestral</h2>
+      <p class="sub" id="tSub">Montos en pesos corrientes del cargo seleccionado.</p>
+      <div class="scroll"><table class="tbl" id="tbl"></table></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.rk{display:grid;gap:2px}
+.rk button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;min-height:40px}
+.rk button:hover,.rk button[aria-current=true]{background:var(--bg)}
+.rk button[aria-current=true] .nm{font-weight:700}
+.rk .nm{font-size:14px;line-height:1.25}.rk .nm small{display:block;color:var(--mute);font-size:12px}
+.rk .tr{position:relative;height:14px}.rk .z{position:absolute;top:-4px;bottom:-4px;border-left:1px solid var(--mute)}
+.rk .br{position:absolute;top:0;height:14px;border-radius:3px}
+.rk .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+@media(max-width:600px){.rk button{grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px}}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tbl th{font-weight:500;color:var(--mute);text-align:right;font-size:13px}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:nowrap}
+.neg{color:var(--red)}.pos{color:var(--blue)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2 id="rTitle">Ranking de los 26 cargos testigo</h2>
+  <p class="sub" id="rSub"></p>
+  <div class="rk" id="rk"></div>
+</div></section>
+
+<style>.meth{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}.meth p{margin:0 0 12px;break-inside:avoid}.meth b{color:var(--ink)}a{color:var(--blue)}details{margin-top:14px}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Metodología y fuentes</h2>
+  <div class="meth">
+    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Se toma el <b>sueldo bruto</b> (C = A + B) y el <b>neto</b> (E = C − aportes). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
+    <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
+    <p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
+    <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
+    <p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a>.</p>
+  </div>
+  <details><summary>Ver datos de todos los cargos (sueldo bruto, $ corrientes)</summary><div class="scroll"><table class="tbl" id="raw"></table></div></details>
+</div></section>
+</main>
+
+<script>
+{
+const RAW={"2026-09":{"GENERAL":{"b":[1336374.85,1362728.25,2137782.41,2737377.53],"n":[1074755.69,1095271.82,1698651.48,2165436.28]},"SEGURIDAD":{"b":[1653654.36,1694542.46,1813207.04,3211253.06],"n":[1347686.97,1379927.23,1473494.25,2608688.91]},"SALUD":{"b":[1627029.18,1799592.59,1546461.27,2228759.84],"n":[1304518.63,1442813.25,1239354.68,1786157.85]},"JUSTICIA":{"b":[2103600.83,2311792.23,5957744.47,7963321.87,11460441.68,16853590.76],"n":[1637653.25,1799730.25,4638104.07,5960546.42,8578140.6,12614912.68]},"VIAL":{"b":[1829116.93,2116056.73,2220072.64,1573157.51],"n":[1465878.88,1681738.04,1778445.66,1275665.48]},"DOCENTE":{"b":[1127492.89,1159955.46,810096.3,772636.55],"n":[910805,944383.36,663711.76,627938.98]}},"2026-06":{"GENERAL":{"b":[1263195.27,1287915.87,2014947.74,2577392.93],"n":[1017785.39,1037030.38,1603024.69,2040888.27]},"SEGURIDAD":{"b":[1564022.46,1602377.53,1713690.38,3034734.31],"n":[1277012.21,1307255.18,1395025.37,2469503.88]},"SALUD":{"b":[1536816.32,1699793.06,1460560.71,2104959.2],"n":[1234287.91,1365119.28,1172481.16,1689779.13]},"JUSTICIA":{"b":[1947227.57,2139942.87,5514869.67,7371360.45,10608518.43,15600762.4],"n":[1515916.67,1665945.53,4293326.03,5738604.11,8258731.6,12145193.53]},"VIAL":{"b":[1727520.16,1989559.89,2096781.5,1490175.41],"n":[1386785.79,1582097.38,1682463.51,1211063.91]},"DOCENTE":{"b":[959711.18,1073056.86,746515.72,722133.33],"n":[776250,862886.44,608674.15,586848.13]}},"2026-03":{"GENERAL":{"b":[1220478.64,1244363.24,1946811.18,2490236.16],"n":[983367.62,1001961.78,1548817.51,1971873.85]},"SEGURIDAD":{"b":[1511132.86,1548190.32,1655739.36,2932110.81],"n":[1233828.26,1263048.07,1347850.49,2385994.37]},"SALUD":{"b":[1485317.05,1642781.23,1411168.59,2033775.04],"n":[1193019.08,1319425.19,1132831.09,1632635.27]},"JUSTICIA":{"b":[1783747.75,1960283.6,5051867.82,6752496.59,9717878.4,14290997.66],"n":[1388647.62,1526080.78,3932879.09,5256818.6,7565368.34,11125541.68]},"VIAL":{"b":[1669087.98,1927466.73,2026004.08,1439924.34],"n":[1339878.72,1533757.85,1625671.55,1170223.2]},"DOCENTE":{"b":[927257.19,1042267.74,726768.45,703032.31],"n":[750000,838917.1,593300.91,571977.99]}},"2025-12":{"GENERAL":{"b":[1120478.64,1144363.24,1846811.18,2390236.16],"n":[883367.62,901961.78,1448817.51,1871873.85]},"SEGURIDAD":{"b":[1363632.86,1400690.32,1508239.36,2634610.81],"n":[1085799.51,1115019.32,1199821.74,2087965.62]},"SALUD":{"b":[1372629.64,1512846.7,1306602.69,1861014.79],"n":[1080331.67,1189490.66,1028265.19,1459875.01]},"JUSTICIA":{"b":[1600931.9,1759374.65,4534103.29,6060435.03,8721895.68,12826317.2],"n":[1246325.48,1369673.16,3529799.41,4718048.67,6789995.79,9985287.94]},"VIAL":{"b":[1536272.06,1827466.73,1857370.34,1267612.37],"n":[1207062.8,1433757.85,1457037.81,997911.23]},"DOCENTE":{"b":[864464.36,982267.74,666768.45,643032.31],"n":[687207.17,778917.1,533300.91,511977.99]}},"2025-09":{"GENERAL":{"b":[1120478.64,1144363.24,1846811.18,2390236.16],"n":[883367.62,901961.78,1448817.51,1871873.85]},"SEGURIDAD":{"b":[1363632.86,1400690.32,1508239.36,2634610.81],"n":[1085799.51,1115019.32,1199821.74,2087965.62]},"SALUD":{"b":[1372629.64,1512846.7,1306602.69,1861014.79],"n":[1080331.67,1189490.66,1028265.19,1459875.01]},"JUSTICIA":{"b":[1504171.33,1653037.75,4260061.28,5694141.28,8194742.8,12051092.34],"n":[1170997.38,1286889.89,3316457.71,4432888.99,6379607.27,9381775.39]},"VIAL":{"b":[1536272.06,1827466.73,1857370.34,1267612.37],"n":[1207062.8,1433757.85,1457037.81,997911.23]},"DOCENTE":{"b":[799703.92,927596.06,632476.54,607638.4],"n":[636791.17,736355.2,506604.66,484423.83]}},"2025-06":{"GENERAL":{"b":[1070478.64,1094363.24,1796811.18,2340236.15],"n":[833367.62,851961.79,1398817.5,1821873.85]},"SEGURIDAD":{"b":[1311132.86,1348190.32,1455739.36,2582110.81],"n":[1033828.26,1063048.07,1147850.49,2035994.37]},"SALUD":{"b":[1322629.64,1462846.7,1256602.69,1811014.79],"n":[1030331.67,1139490.66,978265.19,1409875.01]},"JUSTICIA":{"b":[1434233.83,1576178.63,4061986.8,5429388.29,7813722.63,11490768.58],"n":[1116551.04,1227055.06,3162256.73,4226778.78,6082983.07,8945563.34]},"VIAL":{"b":[1486272.06,1777466.73,1849436.34,1259678.37],"n":[1157062.8,1383757.85,1449103.81,989977.23]},"DOCENTE":{"b":[771089.92,885431.77,604132.54,582444.69],"n":[614515.17,703530.3,484538.85,464810.53]}},"2025-03":{"GENERAL":{"b":[991183.04,1013298.04,1619676.4,2122847.05],"n":[771636,788852.53,1260918.08,1652636.43]},"SEGURIDAD":{"b":[1214011.98,1248325.14,1347906.56,2390843.18],"n":[957248.45,984304.38,1062824.32,1885179.84]},"SALUD":{"b":[1232583.17,1354710.22,1163522.39,1676866.09],"n":[960230.5,1055306.4,905802.18,1305440.25]},"JUSTICIA":{"b":[1342285.91,1475130.71,3801575.11,5081313.26,7312789.24,10754101.84],"n":[1044969.58,1148389.26,2959526.22,3955802.37,5693006.42,8372068.28]},"VIAL":{"b":[1418238.31,1694517.04,1724005.33,1186035.23],"n":[1113416.14,1328499.14,1351455.76,932646.04]},"DOCENTE":{"b":[725629.42,826676.68,566979.65,546507.43],"n":[579124.17,657789.46,455615.32,436833.37]}},"2024-12":{"GENERAL":{"b":[930476.86,954543.06,1543282.19,2002561.45],"n":[733693.85,752429.39,1210762.81,1568311.71]},"SEGURIDAD":{"b":[1168247.4,1200018.64,1292224.73,2257900.05],"n":[930060.03,955111.65,1027816.16,1789251.15]},"SALUD":{"b":[1183560.21,1234974.6,1119393.2,1594707.9],"n":[931383.74,971409.84,880765.23,1250797.72]},"JUSTICIA":{"b":[1318551.98,1449047.85,3734356.68,4991466.87,7183486.48,10563950.72],"n":[1026492.72,1128083.75,2907196.68,3885856.96,5592344.22,8224035.64]},"VIAL":{"b":[1310286.67,1572454.82,1599758.57,1101638.56],"n":[1029375.79,1233473.69,1254729.66,866943.24]},"DOCENTE":{"b":[678634.55,733484.29,491222.88,479663.74],"n":[541164,583864.52,395264.01,383695.82]}},"2024-09":{"GENERAL":{"b":[823545.57,844770.97,1364017.59,1769083.01],"n":[649990.23,666514.2,1070747.69,1386091.12]},"SEGURIDAD":{"b":[1033394.59,1056721.52,1142736.96,1994426.12],"n":[823291.64,841684.92,909508.09,1581065]},"SALUD":{"b":[1047109.9,1092455.54,990162.36,1409372.07],"n":[824699.56,860001.14,779701.4,1106056.16]},"JUSTICIA":{"b":[1206282.91,1325667.64,3416392.2,4566464.83,6571843.37,9664475.52],"n":[939091.24,1032032.26,2659661.33,3554992.87,5116180.07,7523794.19]},"VIAL":{"b":[1158535.31,1390315.85,1414396.78,975062.06],"n":[910779.74,1091220.89,1109967.9,767945.81]},"DOCENTE":{"b":[637510.6,637510.6,405170.73,397205.13],"n":[505162,505162,324285.41,316312.2]}},"2024-06":{"GENERAL":{"b":[670573.62,689324.01,1169626.88,1527460.03],"n":[541152.91,556284.47,943888.9,1232660.24]},"SEGURIDAD":{"b":[875790.2,900543.95,972382.44,1724759.56],"n":[689246.88,708728.09,765264.98,1357385.77]},"SALUD":{"b":[861913.54,904708.66,839368.02,1209697.74],"n":[696143.23,730678.89,677369.99,976226.08]},"JUSTICIA":{"b":[1042164.25,1145306.27,2951581.02,3945182.57,5677722.9,8349592.48],"n":[841026.55,924262.16,2381925.88,3183762.33,4581922.38,6738121.13]},"VIAL":{"b":[824518.51,1053612.47,1074885.28,826576.49],"n":[665386.44,850265.26,867432.42,667047.23]},"DOCENTE":{"b":[469706.32,522363.81,335018.96,335050.41],"n":[379053,421547.6,270360.3,270385.68]}},"2024-03":{"GENERAL":{"b":[553340.16,546459.4,965147.28,1260425.29],"n":[446545.51,440992.74,778873.86,1017163.21]},"SEGURIDAD":{"b":[709681.51,730107.06,789073.14,1405116.2],"n":[558519.35,574594.25,621000.56,1105826.45]},"SALUD":{"b":[661040.63,728188.17,692621.5,812736.57],"n":[534050.37,588238.43,558957.13,655889.99]},"VIAL":{"b":[680375.69,869268.84,886822.74,681921.54],"n":[549063.18,701499.95,715665.95,550310.68]},"JUSTICIA":{"b":[805212.7,884903.85,2280495.18,3048186.62,4386808.11,6451188.36],"n":[649806.65,714117.41,1840359.61,2459886.6,3540154.15,5206109.01]},"DOCENTE":{"b":[389825.28,430493.93,275756.78,273532.36],"n":[314589,347408.61,222535.72,220740.61]}},"2023-12":{"GENERAL":{"b":[375915.19,392458.16,693153.18,905216.39],"n":[303363.56,316713.74,559374.62,730509.63]},"SEGURIDAD":{"b":[509682.29,524351.46,566699.9,1009133.84],"n":[401119.96,412664.6,445992.82,794188.33]},"SALUD":{"b":[449862.68,512194.99,497443.36,716910.67],"n":[363629.76,413931.94,401448.37,578558.49]},"VIAL":{"b":[467223.41,625345.43,637952.3,490802.58],"n":[377049.29,504653.76,514827.51,396077.68]},"JUSTICIA":{"b":[490346.99,587314.49,1513574.43,2023094.52,2911543.37,4281681.36],"n":[395710.02,473962.79,1221454.57,1632637.28,2349615.5,3455316.86]},"DOCENTE":{"b":[299486.86,337608.89,226540.5,220959.24],"n":[247225,277989.47,188357.29,182745.39]}},"2023-09":{"GENERAL":{"b":[309598.55,319000.55,563912.41,743342.78],"n":[249846.03,257433.44,455077.31,599877.62]},"SEGURIDAD":{"b":[431251.27,443664.21,479496.02,853846.98],"n":[339394.75,349163.73,377363.37,671977.57]},"SALUD":{"b":[381093.99,432841.73,420907.54,606599.39],"n":[308133.43,349893.86,339683.96,489537.29]},"VIAL":{"b":[395326.3,529697.54,540364.42,415853.93],"n":[319028.32,427465.92,436074.08,335594.12]},"JUSTICIA":{"b":[360136.98,395779.4,1019967.36,1363322.68,1962030.47,2885338.94],"n":[290630.54,319393.98,823113.66,1100201.41,1583358.59,2328468.52]},"DOCENTE":{"b":[323331.68,337457.82,208620.63,200510.29],"n":[266467.77,277867.56,173895.95,166243.09]}},"2023-06":{"GENERAL":{"b":[206925.58,213377.58,372218.46,495351.7],"n":[166988.95,172195.71,300380.29,399748.82]},"SEGURIDAD":{"b":[293170.96,301689.59,326273.89,583170.58],"n":[230725.55,237429.71,256777.55,458955.24]},"SALUD":{"b":[258740.97,297579.9,288860.88,416290.23],"n":[209394.54,240737.56,233122.31,335957.8]},"VIAL":{"b":[271295.07,340762.48,348082.48,273846.19],"n":[218935.12,274995.32,280902.56,220993.87]},"JUSTICIA":{"b":[338156.78,371623.86,957715.83,1280115.22,1842282.15,2709238.4],"n":[272892.52,299900.46,772876.67,1033052.98,1486721.69,2186355.39]},"DOCENTE":{"b":[216893.88,226587.01,140653.77,135589.97],"n":[178350.26,186172.62,116824.49,112074.63]}},"2023-03":{"GENERAL":{"b":[187710.85,198500.09,337656.58,449355.34],"n":[151482.66,160189.57,272488.86,362629.76]},"SEGURIDAD":{"b":[265947.27,273673.87,295979.97,529018.56],"n":[209300.5,215381.33,232936.24,416337.61]},"SALUD":{"b":[212121.13,268847.81,262042.6,377640.8],"n":[171505.41,217283.84,211479.96,304767.71]},"VIAL":{"b":[246097.74,331159.42,337799.73,260290.84],"n":[198600.88,267245.65,272604.38,210054.71]},"JUSTICIA":{"b":[261119.08,286961.81,739532.33,993583.84,1422579.86,2092029.14],"n":[210723.1,231578.18,596802.59,801822.16,1148021.94,1688267.52]},"DOCENTE":{"b":[198597.3,207391.63,127189,122676.23],"n":[163198.92,170295.95,105572.42,101344.44]}}}, IPC={"fuente":"INDEC vía API de Series de Tiempo (apis.datos.gob.ar)","series":{"nacional":{"id":"148.3_INIVELNAL_DICI_M_26","nombre":"IPC Nivel General Nacional (base dic-2016)"},"pampeana":{"id":"148.3_INIVELANA_DICI_M_26","nombre":"IPC Nivel General Región Pampeana (base dic-2016)"}},"data":[["2022-12-01",1134.5875,1145.8755],["2023-01-01",1202.979,1215.4751],["2023-02-01",1282.7091,1292.6662],["2023-03-01",1381.1601,1393.7727],["2023-04-01",1497.2147,1512.803],["2023-05-01",1613.5895,1628.9716],["2023-06-01",1709.6115,1724.8611],["2023-07-01",1818.0838,1835.8968],["2023-08-01",2044.2832,2060.6329],["2023-09-01",2304.9242,2330.0573],["2023-10-01",2496.273,2523.5826],["2023-11-01",2816.0628,2851.9487],["2023-12-01",3533.1922,3584.8439],["2024-01-01",4261.5324,4344.9628],["2024-02-01",4825.7881,4861.5493],["2024-03-01",5357.0929,5409.8995],["2024-04-01",5830.2271,5884.0007],["2024-05-01",6073.7165,6120.295],["2024-06-01",6351.7145,6410.2558],["2024-07-01",6607.7479,6662.3273],["2024-08-01",6883.4412,6922.6205],["2024-09-01",7122.2421,7145.0798],["2024-10-01",7313.9542,7328.3831],["2024-11-01",7491.4314,7497.9411],["2024-12-01",7694.0075,7687.276],["2025-01-01",7864.1257,7867.7709],["2025-02-01",8052.9927,8064.853],["2025-03-01",8353.3158,8356.1088],["2025-04-01",8585.6078,8591.2047],["2025-05-01",8714.4871,8725.94],["2025-06-01",8855.5681,8840.1405],["2025-07-01",9023.973,9016.3238],["2025-08-01",9193.2441,9182.3487],["2025-09-01",9384.0922,9366.761],["2025-10-01",9603.8623,9584.145],["2025-11-01",9841.3581,9821.3638],["2025-12-01",10121.3715,10107.6074],["2026-01-01",10413.0309,10400.4968],["2026-02-01",10714.6255,10714.2389],["2026-03-01",11077.0608,11065.4568],["2026-04-01",11363.0904,11330.2697],["2026-05-01",11607.3937,11556.8543],["2026-06-01",11826.4103,11792.013],["2026-07-01",12076.3937,12027.5347],["2026-08-01",12276.766,12223.9951],["2026-09-01",12514.1508,12463.7838],["2026-10-01",12785.9321,12783.6887]]};
+const CARGOS={
+ GENERAL:[["Categoría 10 · inicial","sin antigüedad, 30 hs"],["Categoría 6 · mediana","10 años, 30 hs"],["Categoría 2 · máxima (jefe de división)","15 años, 35 hs"],["Categoría 1 · jefe de departamento","20 años, 35 hs"]],
+ SEGURIDAD:[["Agente (517)","1 a 4 años"],["Cabo (516)","5 años"],["Oficial inspector (507)","10 años"],["Comisario inspector · jefe de comisarías (502)","20 años"]],
+ SALUD:[["Enfermera auxiliar · Cat 8, tramo B","5 años"],["Enfermera profesional · Cat 1, tramo A","10 años"],["Médico asistente · Cat 11","10 años"],["Jefe de servicio · Cat 4","20 años"]],
+ JUSTICIA:[["Auxiliar ayudante (334)",""],["Escribiente (326)",""],["Jefe de despacho (320)",""],["Director agrup. administrativo (314)",""],["Secretario de juzgado 1ª instancia (310)",""],["Juez de 1ª instancia (305)",""]],
+ VIAL:[["Obrero equipista · clase X","5 años"],["Administrativo jefe de división II · clase XV","10 años"],["Técnico jefe de división II · clase XV","10 años"],["Profesional jefe de sección · clase XIV","20 años"]],
+ DOCENTE:[["Maestro de grado jornada simple","sin antigüedad"],["Maestro de grado jornada simple","10 años"],["Profesor 15 hs cátedra · secundario","10 años"],["Profesor 12 hs cátedra · superior","10 años"]]};
+const ESC=Object.keys(CARGOS), escName=e=>e[0]+e.slice(1).toLowerCase();
+const PER=Object.keys(RAW).sort();
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const lab=p=>MES[+p.slice(5,7)-1]+"-"+p.slice(2,4), labL=p=>MESL[+p.slice(5,7)-1]+" "+p.slice(0,4);
+// Variables de comparación: agregar aquí nuevas series (RIPTE, CBT, dólar...) con el mismo formato {nombre, corto, serie:{'AAAA-MM':valor}}
+const VARS={};
+for(const [k,meta] of Object.entries(IPC.series)){const i=k==="nacional"?1:2;VARS["ipc_"+k]={nombre:meta.nombre,corto:k==="nacional"?"IPC nacional":"IPC Pampeana",id:meta.id,serie:Object.fromEntries(IPC.data.map(d=>[d[0].slice(0,7),d[i]]))}}
+const MONTHS=IPC.data.map(d=>d[0].slice(0,7));
+// Criterio: la inflación del período incluye la del mes «Desde» → la base de precios es el mes anterior
+const prev=m=>MONTHS[MONTHS.indexOf(m)-1];
+const S={esc:"GENERAL",k:0,desde:PER[0],hasta:PER[PER.length-1],v:"ipc_nacional",m:"b"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("ctipc")||"{}"))}catch(e){}
+const $=id=>document.getElementById(id);
+const fmtP=x=>(x>0?"+":"")+x.toLocaleString("es-AR",{maximumFractionDigits:1,minimumFractionDigits:1})+"%";
+const fmt$=x=>"$ "+Math.round(x).toLocaleString("es-AR");
+const fmtM=x=>"$ "+(x/1e6).toLocaleString("es-AR",{maximumFractionDigits:2,minimumFractionDigits:2})+" M";
+const W=(p,e,k,m)=>{const r=RAW[p]?.[e];return r?r[m][k]:null};
+const calc=(e,k)=>{const P=VARS[S.v].serie,w0=W(S.desde,e,k,S.m),w1=W(S.hasta,e,k,S.m),p0=P[prev(S.desde)],p1=P[S.hasta];const nom=w1/w0-1,inf=p1/p0-1;return{w0,w1,nom,inf,real:(1+nom)/(1+inf)-1,hoy:w0*p1/p0}};
+// selects
+$("fEsc").innerHTML=ESC.map(e=>`<option value="${e}">${escName(e)}</option>`).join("");
+$("fVar").innerHTML=Object.entries(VARS).map(([k,v])=>`<option value="${k}">${v.corto}</option>`).join("");
+const perOpts=()=>PER.map(p=>`<option value="${p}">${labL(p)}</option>`).join("");
+$("fDesde").innerHTML=perOpts();$("fHasta").innerHTML=perOpts();
+const fillCargo=()=>{$("fCargo").innerHTML=CARGOS[S.esc].map((c,i)=>`<option value="${i}">${c[0]}${c[1]?" — "+c[1]:""}</option>`).join("")};
+const save=()=>{try{localStorage.setItem("ctipc",JSON.stringify(S))}catch(e){}};
+$("fEsc").onchange=e=>{S.esc=e.target.value;S.k=0;fillCargo();render()};
+$("fCargo").onchange=e=>{S.k=+e.target.value;render()};
+$("fDesde").onchange=e=>{S.desde=e.target.value;if(S.hasta<=S.desde)S.hasta=PER[Math.min(PER.indexOf(S.desde)+1,PER.length-1)];render()};
+$("fHasta").onchange=e=>{S.hasta=e.target.value;if(S.hasta<=S.desde)S.desde=PER[Math.max(PER.indexOf(S.hasta)-1,0)];render()};
+$("fVar").onchange=e=>{S.v=e.target.value;render()};
+$("fMed").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.m=b.dataset.v;render()};
+
+function chart1(){
+  const s=$("s1"),tip=$("t1"),Wd=s.clientWidth,H=s.clientHeight,narrow=Wd<520;
+  const P=VARS[S.v].serie,ms=MONTHS.filter(m=>m>=prev(S.desde)&&m<=S.hasta),qs=PER.filter(p=>p>=S.desde&&p<=S.hasta);
+  const ip=ms.map(m=>P[m]/P[prev(S.desde)]*100),w0=W(S.desde,S.esc,S.k,S.m),wi=qs.map(q=>W(q,S.esc,S.k,S.m)/w0*100);
+  const mx=Math.max(...ip,...wi)*1.06,L=narrow?38:50,R=narrow?10:90,T=10,B=28;
+  const x=i=>L+(Wd-L-R)*i/Math.max(ms.length-1,1),y=v=>T+(H-T-B)*(1-(v-0)/(mx-0));
+  const step=Math.pow(10,Math.floor(Math.log10(mx/4)));const st=[1,2,2.5,5,10].map(f=>f*step).find(v=>mx/v<=6);
+  let g="";for(let v=0;v<=mx;v+=st)g+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
+  g+=`<line x1="${L}" x2="${Wd-R}" y1="${y(100)}" y2="${y(100)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  const every=Math.ceil(ms.length/(narrow?4:9));ms.forEach((m,i)=>{if(i%every===0||i===ms.length-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lab(m)}</text>`});
+  const pIdx=ms.map((m,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(ip[i]).toFixed(1)}`).join("");
+  const wPts=qs.map((q,j)=>[x(ms.indexOf(q)),y(wi[j])]);
+  g+=`<path d="${pIdx}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
+  g+=`<path d="${wPts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  g+=wPts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--blue)" stroke="var(--paper)" stroke-width="2"/>`).join("");
+  if(!narrow){const li=ms.length-1,lw=wPts[wPts.length-1];let yp=y(ip[li]),yw=lw[1];if(Math.abs(yp-yw)<16){if(yp<yw)yw=yp+16;else yp=yw+16}
+    g+=`<text x="${x(li)+8}" y="${yp+4}" style="fill:var(--red);font-weight:700">${VARS[S.v].corto.split(" ")[0]} ${Math.round(ip[li])}</text><text x="${lw[0]+8}" y="${yw+4}" style="fill:var(--blue);font-weight:700">Salario ${Math.round(wi[wi.length-1])}</text>`}
+  g+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/><rect x="${L}" y="0" width="${Wd-L-R}" height="${H}" fill="transparent" id="hit"/>`;
+  s.innerHTML=g;
+  const hit=s.querySelector("#hit"),xh=s.querySelector("#xh");
+  hit.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(ms.length-1,Math.round((ev.clientX-r.left-L)/((Wd-L-R)/Math.max(ms.length-1,1))))),m=ms[i];
+    xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));xh.setAttribute("visibility","visible");
+    let q=qs.filter(p=>p<=m).pop(),wv=q?W(q,S.esc,S.k,S.m)/w0*100:null;
+    tip.innerHTML=`<b>${labL(m)}</b><br><span style="color:var(--red)">●</span> ${VARS[S.v].corto}: <b>${ip[i].toFixed(1)}</b>`+(q?`<br><span style="color:var(--blue)">●</span> Salario (${lab(q)}): <b>${wv.toFixed(1)}</b><br>Real: <b>${(wv/ip[i]*100).toFixed(1)}</b>`:`<br>Base de precios (mes previo al inicio)`);
+    tip.style.display="block";const tx=x(i)+12,tw=tip.offsetWidth;tip.style.left=(tx+tw>Wd?x(i)-tw-12:tx)+"px";tip.style.top="8px"};
+  hit.onpointerleave=()=>{tip.style.display="none";xh.setAttribute("visibility","hidden")};
+}
+function chart2(){
+  const s=$("s2"),tip=$("t2"),Wd=s.clientWidth,H=s.clientHeight,P=VARS[S.v].serie,qs=PER.filter(p=>p>=S.desde&&p<=S.hasta),w0=W(S.desde,S.esc,S.k,S.m);
+  const rv=qs.map(q=>W(q,S.esc,S.k,S.m)/w0/(P[q]/P[prev(S.desde)])*100);
+  const lo=Math.min(...rv,100),hi=Math.max(...rv,100),pad=(hi-lo)*.12||5,a=lo-pad,b=hi+pad,L=34,T=8,B=26;
+  const y=v=>T+(H-T-B)*(1-(v-a)/(b-a)),bw=(Wd-L)/qs.length,narrow=Wd<520;
+  let g="";[a,100,b].forEach(v=>{const vv=Math.round(v);g+=`<text x="${L-6}" y="${y(vv)+4}" text-anchor="end">${vv}</text>`});
+  g+=`<line x1="${L}" x2="${Wd}" y1="${y(100)}" y2="${y(100)}" stroke="var(--mute)"/>`;
+  rv.forEach((v,i)=>{const x0=L+i*bw+2,w=Math.max(bw-4,2),y1=Math.min(y(v),y(100)),h=Math.max(Math.abs(y(v)-y(100)),1.5);
+    g+=`<rect x="${x0}" y="${y1}" width="${w}" height="${h}" rx="2" fill="${v>=100?"var(--blue)":"var(--red)"}" data-i="${i}"/>`;
+    if(!narrow||i%2===0)g+=`<text x="${x0+w/2}" y="${H-8}" text-anchor="middle">${narrow?lab(qs[i]).slice(0,3):lab(qs[i])}</text>`});
+  s.innerHTML=g;
+  s.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.floor((ev.clientX-r.left-L)/bw);if(i<0||i>=qs.length){tip.style.display="none";return}
+    tip.innerHTML=`<b>${labL(qs[i])}</b><br>Índice real: <b>${rv[i].toFixed(1)}</b> (${fmtP(rv[i]-100)})`;tip.style.display="block";
+    const tx=L+i*bw+bw/2,tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(tx-tw/2,0),Wd-tw)+"px";tip.style.top="4px"};
+  s.onpointerleave=()=>tip.style.display="none";
+}
+function render(){
+  save();$("fEsc").value=S.esc;$("fCargo").value=S.k;$("fDesde").value=S.desde;$("fHasta").value=S.hasta;$("fVar").value=S.v;
+  for(const b of $("fMed").children)b.setAttribute("aria-pressed",b.dataset.v===S.m);
+  const V=VARS[S.v],c=calc(S.esc,S.k),med=S.m==="b"?"bruto":"neto",nm=CARGOS[S.esc][S.k][0];
+  const all=ESC.flatMap(e=>CARGOS[e].map((x,k)=>({e,k,nm:x[0],det:x[1],...calc(e,k)})));
+  const lost=all.filter(r=>r.real<0).length;
+  $("title").textContent=lost===all.length?`Los ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:lost===0?`Los ${all.length} cargos testigo le ganaron a la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:`${lost} de ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`;
+  $("k1").textContent=fmtP(c.nom*100);$("k1l").textContent=`Aumento nominal · ${escName(S.esc)}, ${nm}`;
+  $("k2").textContent=fmtP(c.inf*100);$("k2l").textContent=`${V.corto} · ${lab(S.desde)} a ${lab(S.hasta)}, incluye ${lab(S.desde)}`;
+  $("k3").textContent=fmtP(c.real*100);
+  $("k4").textContent=fmt$(c.hoy);$("k4l").textContent=`Sueldo ${med} de ${lab(S.desde)} actualizado por inflación a ${lab(S.hasta)} · cobra ${fmt$(c.w1)}`;
+  $("cTitle").textContent=`${nm}: salario ${med} contra ${V.corto}`;
+  $("cSub").textContent=`Salario: base 100 = ${labL(S.desde)}. IPC: base 100 = ${labL(prev(S.desde))}, así la inflación incluye la de ${MESL[+S.desde.slice(5,7)-1]}. El salario es trimestral (puntos); el IPC, mensual. ${c.real<0?`Al cierre, el salario está ${Math.abs(c.real*100).toFixed(1).replace(".",",")}% por debajo de los precios.`:`Al cierre, el salario está ${(c.real*100).toFixed(1).replace(".",",")}% por encima de los precios.`}`;
+  $("lgW").textContent=`Salario ${med} · ${nm}`;$("lgP").textContent=V.nombre;
+  // tabla trimestral
+  const qs=PER.filter(p=>p>=S.desde&&p<=S.hasta);
+  $("tbl").innerHTML=`<tr><th>Mes</th><th>Sueldo ${med}</th><th>Var. salario</th><th>Var. ${V.corto.split(" ")[0]}</th><th>Real</th></tr>`+qs.map((q,i)=>{const w=W(q,S.esc,S.k,S.m);if(!i){const d0=V.serie[q]/V.serie[prev(q)]-1,r0=100/(1+d0);return`<tr><td>${lab(q)}</td><td class="num">${fmt$(w)}</td><td class="num">–</td><td class="num">${fmtP(d0*100)}</td><td class="num ${r0<100?"neg":"pos"}">${r0.toFixed(1).replace(".",",")}</td></tr>`}
+    const pq=qs[i-1],dw=w/W(pq,S.esc,S.k,S.m)-1,dp=V.serie[q]/V.serie[pq]-1,ri=w/c.w0/(V.serie[q]/V.serie[prev(S.desde)])*100;
+    return`<tr><td>${lab(q)}</td><td class="num">${fmt$(w)}</td><td class="num">${fmtP(dw*100)}</td><td class="num">${fmtP(dp*100)}</td><td class="num ${ri<100?"neg":"pos"}">${ri.toFixed(1).replace(".",",")}</td></tr>`}).join("");
+  $("tSub").textContent=`Sueldo ${med} en pesos corrientes. Variaciones contra el trimestre anterior.`;
+  // ranking
+  all.sort((a,b)=>b.real-a.real);const lo=Math.min(0,...all.map(r=>r.real)),hi=Math.max(0,...all.map(r=>r.real)),span=(hi-lo)||1,z=-lo/span*100;
+  $("rTitle").textContent=`Ranking de los ${all.length} cargos testigo por variación real`;
+  $("rSub").textContent=`Sueldo ${med}, ${labL(S.desde)} a ${labL(S.hasta)}, deflactado por ${V.corto}. Tocá un cargo para verlo arriba.`;
+  $("rk").innerHTML=all.map(r=>{const w=Math.abs(r.real)/span*100;return`<button data-e="${r.e}" data-k="${r.k}" aria-current="${r.e===S.esc&&r.k===S.k}"><span class="nm">${r.nm}<small>${escName(r.e)}${r.det?" · "+r.det:""}</small></span><span class="tr"><span class="br" style="${r.real<0?`right:${100-z}%;width:${w}%;background:var(--red)`:`left:${z}%;width:${w}%;background:var(--blue)`}"></span><span class="z" style="left:${z}%"></span></span><span class="v ${r.real<0?"neg":"pos"}">${fmtP(r.real*100)}</span></button>`}).join("");
+  chart1();chart2();
+}
+$("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.dataset.e;S.k=+b.dataset.k;fillCargo();render();window.scrollTo({top:0,behavior:"smooth"})};
+// datos crudos
+$("raw").innerHTML=`<tr><th>Cargo</th>${PER.map(p=>`<th>${lab(p)}</th>`).join("")}</tr>`+ESC.flatMap(e=>CARGOS[e].map((c,k)=>`<tr><td style="white-space:nowrap">${escName(e)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</td>${PER.map(p=>`<td class="num">${fmt$(W(p,e,k,"b"))}</td>`).join("")}</tr>`)).join("");
+$("ipcIds").textContent=Object.values(VARS).map(v=>v.id).join(", ");$("ipcLast").textContent=labL(MONTHS[MONTHS.length-1]);
+if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde=PER[0];if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
+fillCargo();render();
+const ro=new ResizeObserver(()=>{chart1();chart2()});ro.observe($("f1"));ro.observe($("f2"));
+}
+</script>
+</body>
+</html>
