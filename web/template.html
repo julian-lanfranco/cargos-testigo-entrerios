@@ -342,7 +342,7 @@ function chart2(){
 function debCard(id,o){
   const gap=o.w1-o.deb,mx=Math.max(o.w0,o.w1,o.deb),pc=v=>Math.max(v/mx*100,2).toFixed(1),need=o.deb/o.w1-1,ok=gap>=0;
   const row=(l,sm,v,col,miss)=>`<div class="bar"><span class="l">${l}<small>${sm}</small></span><span class="t"><span class="f" style="width:${pc(v)}%;background:${col}"></span>${miss&&miss>v?`<span class="miss" style="left:${pc(v)}%;width:${(miss/mx*100-v/mx*100).toFixed(1)}%" title="Lo que falta"></span>`:""}</span><span class="v">${fmt$(v)}</span></div>`;
-  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><span class="nb"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><small>anterior</small></span><span class="np"><span>${o.nav.i} de ${o.nav.n}</span></span><span class="nb"><button type="button" data-nav="1" aria-label="Siguiente ${esc(o.nav.lab)}">›</button><small>siguiente ${esc(o.nav.lab)}</small></span></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto debería cobrar si hubiese seguido la inflación?</h2>
+  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><span class="nb"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><small>anterior</small></span><span class="np"><span>${o.nav.i} de ${o.nav.n}</span></span><span class="nb"><button type="button" data-nav="1" aria-label="Siguiente ${esc(o.nav.lab)}">›</button><small>siguiente ${esc(o.nav.lab)}</small></span></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto deberías cobrar si ${esc(o.tu||"tu salario")} hubiese seguido la inflación?</h2>
   <div class="bars">
     ${row(`Cobraba en ${lab(o.d0)}`,`${esc(o.que)}${o.med==="sueldo líquido"?" (de bolsillo)":""} · dato real`,o.w0,"var(--mute)")}
     ${row(`Debería cobrar en ${lab(o.d1)}`,`lo de ${lab(o.d0)} + ${o.V.corto} (${fmtP(o.inf*100)})`,o.deb,"var(--red)")}
@@ -405,7 +405,7 @@ function renderJ(){
   $("j3").textContent=fmtP(real*100);
   $("j4box").hidden=anom==null;if(anom!=null){$("j4").textContent=fmtP(anom*100);$("j4l").textContent=`Cargo testigo ${S.m==="b"?"bruto":"líquido"} · ${CARGOS[ae][+ak][0]} · ${lab(js)} a ${lab(je)}`}
   $("lgJAw").hidden=anom==null;
-  debCard("debJ",{med:"haber",nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
+  debCard("debJ",{tu:"tu jubilación",med:"haber",nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
   const gap=anom==null?"":nom<anom?` Los activos del cargo elegido subieron ${fmtP(anom*100)}: la jubilación quedó ${Math.abs(((1+nom)/(1+anom)-1)*100).toFixed(1).replace(".",",")}% atrás.`:` La jubilación subió más que el cargo testigo elegido (${fmtP(anom*100)}).`;
   $("j5").textContent=`${JNAME[J.e]}: el haber promedio ${real<0?"perdió":"ganó"} ${Math.abs(real*100).toFixed(1).replace(".",",")}% contra ${V.corto} entre ${labL(js)} y ${labL(je)}.`;
   $("jNote").textContent=gap.trim();
