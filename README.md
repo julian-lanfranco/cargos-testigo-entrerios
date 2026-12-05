@@ -9,7 +9,8 @@ cargos-testigo-vs-ipc/
 ├── data/
 │   ├── cargos_testigo_raw.json   # {periodo: {escalafon: {b:[brutos], n:[netos]}}}
 │   ├── cargos_testigo.csv        # mismo dato en formato largo
-│   └── ipc_indec.json            # IPC nivel general (nacional, Pampeana), mensual
+│   ├── ipc_indec.json            # IPC nivel general (nacional, Pampeana), mensual
+│   └── jubilaciones_cajajper.json # haber promedio por escalafón (Caja de Jubilaciones ER)
 ├── scripts/
 │   ├── extraer_cargos_testigo.js # se corre en la consola del portal ER
 │   └── build_portal.py           # inyecta data/ en el template y genera web/index.html
@@ -19,6 +20,8 @@ cargos-testigo-vs-ipc/
 ```
 
 ## Fuentes
+
+- Jubilaciones: Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos, Cuadros 1.2 y 1.3 — `https://www.cajajper.gov.ar/secciones/estadisticas/pdf/{Mes}{Año}.pdf`. Los informes de mar-23 a mar-25 (salvo jun-23) ya no están en el sitio: la serie tiene ese hueco.
 
 - Cargos testigo: https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903
   (API: `POST /api/public/contenido/carpetas` y `POST /api/public/contenido/archivo`, PDFs en base64).

@@ -8,9 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 cargos = json.loads((ROOT / "data/cargos_testigo_raw.json").read_text(encoding="utf-8"))
 ipc = json.loads((ROOT / "data/ipc_indec.json").read_text(encoding="utf-8"))
+jub = json.loads((ROOT / "data/jubilaciones_cajajper.json").read_text(encoding="utf-8"))
 
 html = (ROOT / "web/template.html").read_text(encoding="utf-8")
 html = html.replace("/*CARGOS*/null", json.dumps(cargos, separators=(",", ":")))
+html = html.replace("/*JUB*/null", json.dumps(jub, ensure_ascii=False, separators=(",", ":")))
 html = html.replace("/*IPC*/null", json.dumps(ipc, ensure_ascii=False, separators=(",", ":")))
 (ROOT / "web/index.html").write_text(html, encoding="utf-8")
 

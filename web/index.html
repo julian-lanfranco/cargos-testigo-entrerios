@@ -12,7 +12,7 @@
    PICTURE: two indexed lines from a common base — salary vs prices — the gap is the story.
    COLOUR and TYPE: Entre Ríos blue as the field, white paper, red for prices; Archivo (the provincial portal's own face).
    LAYOUT: blue title band with live figures, controls row, big chart, then ranking, quarterly table, method. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1522);--paper:light-dark(#fff,#142033);--ink:light-dark(#122033,#e8eef6);--mute:light-dark(#5b6878,#9aa8ba);--line:light-dark(#dfe5ee,#26354b);--blue:light-dark(#1b64be,#4c94ec);--band:light-dark(#0f4a96,#0b2a52);--red:light-dark(#d7263d,#f0606f);--grid:light-dark(#edf1f6,#1d2a3e)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1522);--paper:light-dark(#fff,#142033);--ink:light-dark(#122033,#e8eef6);--mute:light-dark(#5b6878,#9aa8ba);--line:light-dark(#dfe5ee,#26354b);--blue:light-dark(#1b64be,#4c94ec);--band:light-dark(#0f4a96,#0b2a52);--red:light-dark(#d7263d,#f0606f);--grid:light-dark(#edf1f6,#1d2a3e);--teal:light-dark(#0b8a6a,#2cc29a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -109,7 +109,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 .rk .br{position:absolute;top:0;height:14px;border-radius:3px}
 .rk .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
 @media(max-width:600px){.rk button{grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px}}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tbl th{font-weight:500;color:var(--mute);text-align:right;font-size:13px}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tbl th{font-weight:500;color:var(--mute);text-align:right;font-size:13px;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:nowrap}
 .neg{color:var(--red)}.pos{color:var(--blue)}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap card">
@@ -118,6 +118,40 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
   <div class="rk" id="rk"></div>
 </div></section>
 
+
+<style>
+.jub{background:light-dark(#eef6f3,#0e1d1a)}
+.jctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:6px 0 18px}
+.jctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:0 1 260px}
+.jctl select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}
+.jk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.jk div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.jk b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.jk span{font-size:13px;color:var(--mute)}
+@media(max-width:700px){.jk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="band jub" id="jubilaciones"><div class="wrap">
+  <h2 id="jTitle">Jubilaciones y pensiones frente a la inflación</h2>
+  <p class="sub">Haber promedio por escalafón de la Caja de Jubilaciones y Pensiones de Entre Ríos. Usa el mismo período y la misma variable de comparación que los filtros de arriba.</p>
+  <div class="jctl"><label>Escalafón previsional<select id="fJub"></select></label><label>Comparar con el cargo testigo<select id="fJAct"></select></label></div>
+  <div class="jk">
+    <div><b id="j1">–</b><span id="j1l">Aumento del haber promedio</span></div>
+    <div><b id="j2">–</b><span id="j2l">Inflación del período</span></div>
+    <div><b id="j3">–</b><span>Variación real del haber</span></div>
+    <div><b id="j4">–</b><span id="j4l">Aumento del cargo testigo activo</span></div>
+  </div>
+  <div class="card">
+    <h2 id="j5" style="font-size:clamp(19px,2.2vw,24px)"></h2>
+    <div class="legend"><span><i style="background:var(--teal)"></i><span id="lgJ">Haber promedio</span></span><span><i style="background:var(--blue)"></i><span id="lgJA">Cargo testigo</span></span><span><i style="background:var(--red)"></i><span id="lgJP">IPC</span></span></div>
+    <div class="fig" id="f3"><svg id="s3" role="img" aria-label="Haber promedio, cargo testigo e IPC indexados"></svg><div class="tip" id="t3"></div></div>
+    <p class="note" id="jNote"></p>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2 style="font-size:clamp(19px,2.2vw,24px)" id="jrT">Todos los escalafones previsionales</h2>
+    <div class="scroll"><table class="tbl" id="jtbl"></table></div>
+  </div>
+</div></section>
 <style>.meth{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}.meth p{margin:0 0 12px;break-inside:avoid}.meth b{color:var(--ink)}a{color:var(--blue)}details{margin-top:14px}</style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Metodología y fuentes</h2>
@@ -126,7 +160,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
     <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
     <p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
     <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
-    <p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a>.</p>
+    <p><b>Jubilaciones.</b> Haber promedio de jubilaciones y pensiones por escalafón, de los Cuadros 1.2 y 1.3 del Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos. A diferencia del cargo testigo, el promedio también cambia por la entrada y salida de beneficiarios, no solo por los aumentos. Los informes de marzo 2023 a marzo 2025 (salvo junio 2023) ya no están publicados en el sitio de la Caja: en ese tramo la serie tiene un hueco, marcado con línea punteada.</p><p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a> · <a href="https://www.cajajper.gov.ar/secciones/estadisticas/">Caja de Jubilaciones · Informes estadísticos</a>.</p>
   </div>
   <details><summary>Ver datos de todos los cargos (sueldo bruto, $ corrientes)</summary><div class="scroll"><table class="tbl" id="raw"></table></div></details>
 </div></section>
@@ -242,7 +276,67 @@ function render(){
   $("rTitle").textContent=`Ranking de los ${all.length} cargos testigo por variación real`;
   $("rSub").textContent=`Sueldo ${med}, ${labL(S.desde)} a ${labL(S.hasta)}, deflactado por ${V.corto}. Tocá un cargo para verlo arriba.`;
   $("rk").innerHTML=all.map(r=>{const w=Math.abs(r.real)/span*100;return`<button data-e="${r.e}" data-k="${r.k}" aria-current="${r.e===S.esc&&r.k===S.k}"><span class="nm">${r.nm}<small>${escName(r.e)}${r.det?" · "+r.det:""}</small></span><span class="tr"><span class="br" style="${r.real<0?`right:${100-z}%;width:${w}%;background:var(--red)`:`left:${z}%;width:${w}%;background:var(--blue)`}"></span><span class="z" style="left:${z}%"></span></span><span class="v ${r.real<0?"neg":"pos"}">${fmtP(r.real*100)}</span></button>`}).join("");
-  chart1();chart2();
+  chart1();chart2();renderJ();
+}
+
+// ===== Jubilaciones =====
+const JUB={"fuente":"Caja de Jubilaciones y Pensiones de Entre Ríos — Informe Estadístico Mensual del Sistema Previsional, Cuadro 1.2 (escalafones principales) y Cuadro 1.3 (Vialidad)","url_patron":"https://www.cajajper.gov.ar/secciones/estadisticas/pdf/{Mes}{Año}.pdf","nota":"Haber promedio de beneficios (jubilaciones + pensiones) por escalafón, en pesos corrientes. Faltan mar-23, sep-23, dic-23 y mar-24 a mar-25: ya no están publicados en el sitio de la Caja.","escalafones":["GENERAL","MEDICO","SEGURIDAD","DOCENTE","JUDICIAL","MUNICIPAL","ENFERMERIA","BANCARIO","VIAL","TOTAL"],"data":{"2023-06":{"GENERAL":[12129,274233.27],"MEDICO":[1295,296978.2],"SEGURIDAD":[7776,267003.5],"DOCENTE":[23218,296054.75],"JUDICIAL":[1416,984338.99],"MUNICIPAL":[7531,165602.22],"ENFERMERIA":[2450,251358.25],"BANCARIO":[1176,438010.95],"VIAL":[2147,222385.45],"TOTAL":[56991,288338.22]},"2023-11":{"GENERAL":[12404,451698.69],"MEDICO":[1311,469956.9],"SEGURIDAD":[7836,428650.33],"DOCENTE":[23598,470826.83],"JUDICIAL":[1424,1477578.68],"MUNICIPAL":[7618,282405.39],"ENFERMERIA":[2500,401860.4],"BANCARIO":[1175,669298.6],"VIAL":[2140,378780.28],"TOTAL":[57866,462015.22]},"2025-06":{"GENERAL":[12967,1389352.86],"MEDICO":[1358,1316318.79],"SEGURIDAD":[8316,1227151.29],"DOCENTE":[24756,1339099.62],"JUDICIAL":[1459,4407137.8],"MUNICIPAL":[7756,900983.71],"ENFERMERIA":[2597,1235070.22],"BANCARIO":[1171,2456383.4],"VIAL":[2139,1123339.96],"TOTAL":[60380,1369012.69]},"2025-09":{"GENERAL":[13070,1433738.34],"MEDICO":[1371,1322011.61],"SEGURIDAD":[8269,1234537.46],"DOCENTE":[25019,1396842.34],"JUDICIAL":[1474,4628263.15],"MUNICIPAL":[7760,954973.62],"ENFERMERIA":[2611,1240461.9],"BANCARIO":[1169,2533885.85],"VIAL":[2123,1134071.88],"TOTAL":[60743,1418122.92]},"2025-12":{"GENERAL":[13159,1478177.82],"MEDICO":[1393,1352926.99],"SEGURIDAD":[7617,1257876.28],"DOCENTE":[25134,1509692.42],"JUDICIAL":[1480,4907870.85],"MUNICIPAL":[7785,1013837.2],"ENFERMERIA":[2631,1269283.07],"BANCARIO":[1165,2737432.54],"VIAL":[2119,1163001.59],"TOTAL":[60364,1500013.02]},"2026-01":{"GENERAL":[13202,1465174.83],"MEDICO":[1396,1355492.37],"SEGURIDAD":[7612,1259632.37],"DOCENTE":[25228,1510640.92],"JUDICIAL":[1478,5019430.51],"MUNICIPAL":[7771,1038901.26],"ENFERMERIA":[2646,1271551.74],"BANCARIO":[1163,2806708.37],"VIAL":[2115,1163307.07],"TOTAL":[60496,1505141.23]},"2026-03":{"GENERAL":[13297,1530671.91],"MEDICO":[1406,1409071.95],"SEGURIDAD":[7614,1238730.88],"DOCENTE":[25289,1569533.76],"JUDICIAL":[1480,5439043.61],"MUNICIPAL":[7799,1065181.52],"ENFERMERIA":[2673,1325434.84],"BANCARIO":[1162,2970046.1],"VIAL":[2110,1216148.32],"TOTAL":[60720,1561418.84]},"2026-06":{"GENERAL":[13435,1630262.9],"MEDICO":[1430,1466578.02],"SEGURIDAD":[7703,1388209.08],"DOCENTE":[25360,1594558.66],"JUDICIAL":[1496,5942797.68],"MUNICIPAL":[7819,1166855.07],"ENFERMERIA":[2666,1360485.04],"BANCARIO":[1159,3238808.2],"VIAL":[2109,1264098.49],"TOTAL":[61068,1646133.29]},"2026-09":{"GENERAL":[13402,1601290.47],"MEDICO":[1422,1443372.81],"SEGURIDAD":[7666,1330528.52],"DOCENTE":[25534,1614405.78],"JUDICIAL":[1489,6453538.23],"MUNICIPAL":[7740,1221142.28],"ENFERMERIA":[2678,1349355.64],"BANCARIO":[1144,3365970.55],"VIAL":[2086,1239412.54],"TOTAL":[61075,1661240.18]}}};const JP=Object.keys(JUB.data).sort();
+const JNAME={GENERAL:"General",MEDICO:"Médico asistencial",SEGURIDAD:"Seguridad",DOCENTE:"Docente",JUDICIAL:"Judicial",MUNICIPAL:"Municipal",ENFERMERIA:"Carrera de enfermería",BANCARIO:"Bancario",VIAL:"Vialidad",TOTAL:"Total escalafones principales"};
+const J2E={GENERAL:"GENERAL",MEDICO:"SALUD",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUDICIAL:"JUSTICIA",VIAL:"VIAL",ENFERMERIA:"SALUD"};
+const E2J={GENERAL:"GENERAL",SALUD:"MEDICO",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUSTICIA:"JUDICIAL",VIAL:"VIAL"};
+$("fJub").innerHTML=JUB.escalafones.map(e=>`<option value="${e}">${JNAME[e]}</option>`).join("");
+const J={e:null,a:null};
+const fillAct=()=>{const esc=J2E[J.e];$("fJAct").innerHTML=esc?CARGOS[esc].map((c,k)=>`<option value="${esc}|${k}">${escName(esc)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</option>`).join(""):`<option value="">Sin cargo testigo equivalente</option>`;if(esc){if(!J.a||J.a.split("|")[0]!==esc)J.a=esc+"|0"}else J.a="";$("fJAct").value=J.a};
+$("fJub").onchange=e=>{J.e=e.target.value;J.a=null;fillAct();renderJ()};
+$("fJAct").onchange=e=>{J.a=e.target.value;renderJ()};
+const JH=(m,e)=>JUB.data[m]?.[e]?.[1];
+function renderJ(){
+  if(!J.e){J.e=E2J[S.esc]||"GENERAL";fillAct()}
+  $("fJub").value=J.e;
+  const V=VARS[S.v],P=V.serie,js=JP.find(m=>m>=S.desde),je=[...JP].reverse().find(m=>m<=S.hasta);
+  const [ae,ak]=(J.a||"|").split("|");
+  if(!js||!je||js>=je){["j1","j2","j3","j4"].forEach(i=>$(i).textContent="–");$("j5").textContent="Sin datos de jubilaciones para el período elegido";$("s3").innerHTML="";$("jtbl").innerHTML="";$("jNote").textContent=`Hay datos de: ${JP.map(lab).join(", ")}.`;return}
+  const inf=P[je]/P[prev(js)]-1,h0=JH(js,J.e),h1=JH(je,J.e),nom=h1/h0-1,real=(1+nom)/(1+inf)-1;
+  const a0=ae?W(js,ae,+ak,S.m):null,a1=ae?W(je,ae,+ak,S.m):null,anom=a0&&a1?a1/a0-1:null;
+  $("j1").textContent=fmtP(nom*100);$("j1l").textContent=`Haber promedio ${JNAME[J.e]} · ${lab(js)} a ${lab(je)}`;
+  $("j2").textContent=fmtP(inf*100);$("j2l").textContent=`${V.corto} · ${lab(js)} a ${lab(je)}, incluye ${lab(js)}`;
+  $("j3").textContent=fmtP(real*100);$("j3").className=real<0?"neg":"pos";
+  $("j4").textContent=anom==null?"–":fmtP(anom*100);$("j4l").textContent=anom==null?"Cargo testigo: sin dato en esos meses":`Cargo testigo ${S.m==="b"?"bruto":"neto"} · ${CARGOS[ae][+ak][0]}`;
+  const gap=anom==null?"":nom<anom?` Los activos del cargo elegido subieron ${fmtP(anom*100)}: la jubilación quedó ${Math.abs(((1+nom)/(1+anom)-1)*100).toFixed(1).replace(".",",")}% atrás.`:` La jubilación subió más que el cargo testigo elegido (${fmtP(anom*100)}).`;
+  $("j5").textContent=`${JNAME[J.e]}: el haber promedio ${real<0?"perdió":"ganó"} ${Math.abs(real*100).toFixed(1).replace(".",",")}% contra ${V.corto} entre ${labL(js)} y ${labL(je)}.`;
+  $("jNote").textContent=(js!==S.desde||je!==S.hasta?`Para jubilaciones se usan ${labL(js)} y ${labL(je)}, los meses con dato más cercanos al período elegido. `:"")+gap.trim();
+  $("lgJ").textContent=`Haber promedio · ${JNAME[J.e]}`;$("lgJA").textContent=ae?`${CARGOS[ae][+ak][0]} (${S.m==="b"?"bruto":"neto"})`:"Sin cargo testigo";$("lgJP").textContent=V.corto;
+  chart3(js,je,ae,ak);
+  const rows=JUB.escalafones.map(e=>{const a=JH(js,e),b=JH(je,e),n=b/a-1;return{e,a,b,n,r:(1+n)/(1+inf)-1}}).sort((x,y)=>y.r-x.r);
+  $("jrT").textContent=`Todos los escalafones previsionales · ${lab(js)} a ${lab(je)}`;
+  $("jtbl").innerHTML=`<tr><th>Escalafón</th><th>Haber ${lab(js)}</th><th>Haber ${lab(je)}</th><th>Var. nominal</th><th>Var. real</th></tr>`+rows.map(r=>`<tr${r.e===J.e?' style="font-weight:700"':''}><td>${JNAME[r.e]}</td><td class="num">${fmt$(r.a)}</td><td class="num">${fmt$(r.b)}</td><td class="num">${fmtP(r.n*100)}</td><td class="num ${r.r<0?"neg":"pos"}">${fmtP(r.r*100)}</td></tr>`).join("");
+}
+function chart3(js,je,ae,ak){
+  const s=$("s3"),tip=$("t3"),Wd=s.clientWidth,H=s.clientHeight,narrow=Wd<520,P=VARS[S.v].serie;
+  const ms=MONTHS.filter(m=>m>=prev(js)&&m<=je),ip=ms.map(m=>P[m]/P[prev(js)]*100);
+  const h0=JH(js,J.e),jm=JP.filter(m=>m>=js&&m<=je),jv=jm.map(m=>JH(m,J.e)/h0*100);
+  const a0=ae?W(js,ae,+ak,S.m):null,am=a0?PER.filter(m=>m>=js&&m<=je):[],av=am.map(m=>W(m,ae,+ak,S.m)/a0*100);
+  const mx=Math.max(...ip,...jv,...av)*1.06,L=narrow?38:50,R=narrow?10:96,T=10,B=28;
+  const x=m=>L+(Wd-L-R)*ms.indexOf(m)/Math.max(ms.length-1,1),y=v=>T+(H-T-B)*(1-v/mx);
+  const step=Math.pow(10,Math.floor(Math.log10(mx/4)));const st=[1,2,2.5,5,10].map(f=>f*step).find(v=>mx/v<=6);
+  let g="";for(let v=0;v<=mx;v+=st)g+=`<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
+  const every=Math.ceil(ms.length/(narrow?4:9));ms.forEach((m,i)=>{if(i%every===0||i===ms.length-1)g+=`<text x="${x(m)}" y="${H-8}" text-anchor="middle">${lab(m)}</text>`});
+  g+=`<path d="${ms.map((m,i)=>(i?"L":"M")+x(m).toFixed(1)+","+y(ip[i]).toFixed(1)).join("")}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
+  if(am.length)g+=`<path d="${am.map((m,i)=>(i?"L":"M")+x(m).toFixed(1)+","+y(av[i]).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2"/>`+am.map((m,i)=>`<circle cx="${x(m)}" cy="${y(av[i])}" r="3.5" fill="var(--blue)" stroke="var(--paper)" stroke-width="1.5"/>`).join("");
+  const mi=m=>+m.slice(0,4)*12+ +m.slice(5,7);
+  for(let i=1;i<jm.length;i++){const dash=mi(jm[i])-mi(jm[i-1])>3;g+=`<line x1="${x(jm[i-1])}" y1="${y(jv[i-1])}" x2="${x(jm[i])}" y2="${y(jv[i])}" stroke="var(--teal)" stroke-width="2.5" ${dash?'stroke-dasharray="5 5"':""}/>`}
+  g+=jm.map((m,i)=>`<circle cx="${x(m)}" cy="${y(jv[i])}" r="5" fill="var(--teal)" stroke="var(--paper)" stroke-width="2"/>`).join("");
+  if(!narrow){const labs=[[y(ip[ip.length-1]),`IPC ${Math.round(ip[ip.length-1])}`,"var(--red)"],[y(jv[jv.length-1]),`Jubil. ${Math.round(jv[jv.length-1])}`,"var(--teal)"]];if(av.length&&am[am.length-1]===je)labs.push([y(av[av.length-1]),`Activo ${Math.round(av[av.length-1])}`,"var(--blue)"]);
+    labs.sort((a,b)=>a[0]-b[0]);for(let i=1;i<labs.length;i++)if(labs[i][0]-labs[i-1][0]<16)labs[i][0]=labs[i-1][0]+16;
+    g+=labs.map(l=>`<text x="${Wd-R+8}" y="${l[0]+4}" style="fill:${l[2]};font-weight:700">${l[1]}</text>`).join("")}
+  g+=`<line id="xh3" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/><rect x="${L}" y="0" width="${Wd-L-R}" height="${H}" fill="transparent" id="hit3"/>`;
+  s.innerHTML=g;const hit=s.querySelector("#hit3"),xh=s.querySelector("#xh3");
+  hit.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(ms.length-1,Math.round((ev.clientX-r.left-L)/((Wd-L-R)/Math.max(ms.length-1,1))))),m=ms[i];
+    xh.setAttribute("x1",x(m));xh.setAttribute("x2",x(m));xh.setAttribute("visibility","visible");
+    const jq=jm.filter(p=>p<=m).pop(),aq=am.filter(p=>p<=m).pop();
+    tip.innerHTML=`<b>${labL(m)}</b><br><span style="color:var(--red)">●</span> ${VARS[S.v].corto}: <b>${ip[i].toFixed(1)}</b>`+(jq?`<br><span style="color:var(--teal)">●</span> Haber (${lab(jq)}): <b>${(JH(jq,J.e)/h0*100).toFixed(1)}</b> · ${fmt$(JH(jq,J.e))}`:"")+(aq?`<br><span style="color:var(--blue)">●</span> Activo (${lab(aq)}): <b>${(W(aq,ae,+ak,S.m)/a0*100).toFixed(1)}</b>`:"");
+    tip.style.display="block";const tx=x(m)+12,tw=tip.offsetWidth;tip.style.left=(tx+tw>Wd?x(m)-tw-12:tx)+"px";tip.style.top="8px"};
+  hit.onpointerleave=()=>{tip.style.display="none";xh.setAttribute("visibility","hidden")};
 }
 $("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.dataset.e;S.k=+b.dataset.k;fillCargo();render();window.scrollTo({top:0,behavior:"smooth"})};
 // datos crudos
@@ -250,7 +344,7 @@ $("raw").innerHTML=`<tr><th>Cargo</th>${PER.map(p=>`<th>${lab(p)}</th>`).join(""
 $("ipcIds").textContent=Object.values(VARS).map(v=>v.id).join(", ");$("ipcLast").textContent=labL(MONTHS[MONTHS.length-1]);
 if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde=PER[0];if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
 fillCargo();render();
-const ro=new ResizeObserver(()=>{chart1();chart2()});ro.observe($("f1"));ro.observe($("f2"));
+const ro=new ResizeObserver(()=>{chart1();chart2();renderJ()});ro.observe($("f1"));ro.observe($("f2"));ro.observe($("f3"));
 }
 </script>
 </body>
