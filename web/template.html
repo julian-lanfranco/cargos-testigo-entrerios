@@ -33,10 +33,12 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
 .kpi{background:var(--band);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;opacity:.85}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.tabs a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:10px 16px;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}.tabs a:hover,.tabs a:focus-visible{background:rgba(255,255,255,.15)}.tabs a[aria-current=true]{background:#fff;color:var(--band)}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="band top"><div class="wrap">
-  <p class="kick">Provincia de Entre Ríos · Cargos testigo frente a la inflación</p>
+  <nav class="tabs" aria-label="Secciones"><a href="#activos" aria-current="true">Cargos testigo (activos)</a><a href="#jubilaciones">Jubilaciones y pensiones</a></nav>
+  <p class="kick" id="activos">Provincia de Entre Ríos · Cargos testigo frente a la inflación</p>
   <h1 id="title">Salarios de cargos testigo comparados con el IPC</h1>
   <div class="kpis">
     <div class="kpi"><b id="k1">–</b><span id="k1l">Aumento nominal del salario</span></div>
@@ -56,6 +58,7 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:44px}
 .seg button{font:inherit;font-size:15px;border:0;background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.jl{align-self:end;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;font-size:15px;order:9}
 @media(max-width:900px){.ctl{position:static}}
 </style>
 <nav class="band ctl" aria-label="Filtros"><div class="wrap">
@@ -64,7 +67,7 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
   <label>Desde<select id="fDesde"></select></label>
   <label>Hasta<select id="fHasta"></select></label>
   <label>Variable de comparación<select id="fVar"></select></label>
-  <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
+  <a href="#jubilaciones" class="jl">Ver jubilaciones ↓</a><label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
 </div></nav>
 
 <style>
