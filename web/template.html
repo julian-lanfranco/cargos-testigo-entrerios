@@ -218,7 +218,7 @@ for(const [k,meta] of Object.entries(IPC.series)){const i=k==="nacional"?1:2;VAR
 const MONTHS=IPC.data.map(d=>d[0].slice(0,7));
 // Criterio: la inflación del período incluye la del mes «Desde» → la base de precios es el mes anterior
 const prev=m=>MONTHS[MONTHS.indexOf(m)-1];
-const S={esc:"GENERAL",k:0,desde:PER[0],hasta:PER[PER.length-1],v:"ipc_nacional",m:"b"};
+const S={esc:"GENERAL",k:0,desde:"2023-12",hasta:PER[PER.length-1],v:"ipc_nacional",m:"b"};
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -395,7 +395,7 @@ $("rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.esc=b.data
 // datos crudos
 $("raw").innerHTML=`<tr><th>Cargo</th>${PER.map(p=>`<th>${lab(p)}</th>`).join("")}</tr>`+ESC.flatMap(e=>CARGOS[e].map((c,k)=>`<tr><td style="white-space:nowrap">${escName(e)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</td>${PER.map(p=>`<td class="num">${fmt$(W(p,e,k,"b"))}</td>`).join("")}</tr>`)).join("");
 $("ipcIds").textContent=Object.values(VARS).map(v=>v.id).join(", ");$("ipcLast").textContent=labL(MONTHS[MONTHS.length-1]);
-if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde=PER[0];if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
+if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde="2023-12";if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
 fillCargo();
 // ===== Solapas =====
 const VIEWS=["activos","jubilaciones"];
