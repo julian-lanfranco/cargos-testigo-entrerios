@@ -31,9 +31,8 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .top .kick{opacity:.8;font-size:14px;margin:0 0 8px}
 .top h1{font-size:clamp(28px,4.2vw,48px);max-width:24ch}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden}
-.kpi{background:var(--band);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi{background:var(--band);padding:14px 16px}.kpi[hidden]{display:none}.kpi b{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;opacity:.85}
-.aviso{margin:16px 0 0;background:#fff3c4;color:#4a3800;border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.45;max-width:70ch}.aviso b{font-weight:700}
 .tabs{display:flex;gap:4px;margin-bottom:24px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;width:fit-content;max-width:100%}
 .tabs button{font:inherit;font-size:16px;font-weight:700;color:#fff;background:transparent;border:0;border-radius:9px;padding:0 20px;min-height:46px;cursor:pointer}
 .tabs button:hover{background:rgba(255,255,255,.12)}.tabs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -57,12 +56,11 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
   <div data-view="jubilaciones">
   <p class="kick">Provincia de Entre Ríos · Haber promedio de la Caja de Jubilaciones frente a la inflación</p>
   <h1 id="j5">Jubilaciones y pensiones frente a la inflación</h1>
-  <p class="aviso" id="jAviso" hidden></p>
   <div class="kpis">
     <div class="kpi"><b id="j1">–</b><span id="j1l">Aumento del haber promedio</span></div>
     <div class="kpi"><b id="j2">–</b><span id="j2l">Inflación del período</span></div>
     <div class="kpi"><b id="j3">–</b><span>Variación real del haber</span></div>
-    <div class="kpi"><b id="j4">–</b><span id="j4l">Aumento del cargo testigo activo</span></div>
+    <div class="kpi" id="j4box"><b id="j4">–</b><span id="j4l">Aumento del cargo testigo activo</span></div>
   </div>
   </div>
 </div></header>
@@ -82,8 +80,8 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 <nav class="band ctl" aria-label="Filtros"><div class="wrap">
   <label class="act-only">Escalafón<select id="fEsc"></select></label>
   <label class="wide act-only">Cargo<select id="fCargo"></select></label>
-  <label>Desde<select id="fDesde"></select></label>
-  <label>Hasta<select id="fHasta"></select></label>
+  <label class="act-only">Desde<select id="fDesde"></select></label>
+  <label class="act-only">Hasta<select id="fHasta"></select></label>
   <label>Variable de comparación<select id="fVar"></select></label>
   <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
 </div></nav>
@@ -171,12 +169,12 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 </style>
 <section class="band jub" data-view="jubilaciones"><div class="wrap">
-  <p class="sub">Haber promedio de jubilaciones y pensiones por escalafón (Caja de Jubilaciones y Pensiones de Entre Ríos). Período, medida e IPC salen de los filtros de arriba.</p>
-  <div class="jctl"><label>Escalafón previsional<select id="fJub"></select></label><label>Comparar con el cargo testigo<select id="fJAct"></select></label></div>
+  <p class="sub">Haber promedio de jubilaciones y pensiones por escalafón (Caja de Jubilaciones y Pensiones de Entre Ríos). Solo se pueden elegir meses con informe publicado por la Caja.</p>
+  <div class="jctl"><label>Escalafón previsional<select id="fJub"></select></label><label style="flex-basis:170px">Desde<select id="fJD"></select></label><label style="flex-basis:170px">Hasta<select id="fJH"></select></label><label>Comparar con el cargo testigo<select id="fJAct"></select></label></div>
   <div class="card deb" id="debJ"></div>
   <div class="card">
     <h2 style="font-size:clamp(19px,2.2vw,24px)">Haber promedio, cargo testigo e IPC</h2>
-    <div class="legend"><span><i style="background:var(--teal)"></i><span id="lgJ">Haber promedio</span></span><span><i style="background:var(--blue)"></i><span id="lgJA">Cargo testigo</span></span><span><i style="background:var(--red)"></i><span id="lgJP">IPC</span></span></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i><span id="lgJ">Haber promedio</span></span><span id="lgJAw"><i style="background:var(--blue)"></i><span id="lgJA">Cargo testigo</span></span><span><i style="background:var(--red)"></i><span id="lgJP">IPC</span></span></div>
     <div class="fig" id="f3"><svg id="s3" role="img" aria-label="Haber promedio, cargo testigo e IPC indexados"></svg><div class="tip" id="t3"></div></div>
     <p class="note" id="jNote"></p>
   </div>
@@ -193,7 +191,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
     <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
     <p><b>¿Cuánto debería cobrar?</b> Es el sueldo (o haber) del mes «Desde» multiplicado por la inflación del período. La diferencia contra lo que cobra de verdad es lo que le falta por mes para empatar con la inflación; el aumento necesario es cuánto debería subir hoy para recuperar el poder de compra del inicio.</p><p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
     <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
-    <p><b>Jubilaciones.</b> Haber promedio de jubilaciones y pensiones por escalafón, de los Cuadros 1.2 y 1.3 del Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos. A diferencia del cargo testigo, el promedio también cambia por la entrada y salida de beneficiarios, no solo por los aumentos. Los informes de marzo 2023 a marzo 2025 (salvo junio 2023) ya no están publicados en el sitio de la Caja: en ese tramo la serie tiene un hueco, marcado con línea punteada.</p><p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a> · <a href="https://www.cajajper.gov.ar/secciones/estadisticas/">Caja de Jubilaciones · Informes estadísticos</a>.</p>
+    <p><b>Jubilaciones.</b> Haber promedio de jubilaciones y pensiones por escalafón, de los Cuadros 1.2 y 1.3 del Informe Estadístico Mensual de la Caja de Jubilaciones y Pensiones de Entre Ríos. A diferencia del cargo testigo, el promedio también cambia por la entrada y salida de beneficiarios, no solo por los aumentos. Los informes de marzo 2023 a marzo 2025 (salvo junio y noviembre 2023) ya no están publicados en el sitio de la Caja, así que solo se pueden elegir los meses con informe; el tramo sin datos intermedios se dibuja con línea punteada. La comparación con el cargo testigo aparece solo cuando hay cargo testigo en los dos meses elegidos (marzo, junio, septiembre y diciembre).</p><p><b>Fuentes.</b> <a href="https://portal.entrerios.gov.ar/haciendayfinanzas/analisisfiscal/ps/cargostestigo/6903">Portal Entre Ríos · Cargos testigo</a> · <a href="https://apis.datos.gob.ar/series/api/">API Series de Tiempo (datos.gob.ar)</a> · <a href="https://www.cajajper.gov.ar/secciones/estadisticas/">Caja de Jubilaciones · Informes estadísticos</a>.</p>
   </div>
   <details><summary>Ver datos de todos los cargos (sueldo bruto, $ corrientes)</summary><div class="scroll"><table class="tbl" id="raw"></table></div></details>
 </div></section>
@@ -332,7 +330,10 @@ const JNAME={GENERAL:"General",MEDICO:"Médico asistencial",SEGURIDAD:"Seguridad
 const J2E={GENERAL:"GENERAL",MEDICO:"SALUD",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUDICIAL:"JUSTICIA",VIAL:"VIAL",ENFERMERIA:"SALUD"};
 const E2J={GENERAL:"GENERAL",SALUD:"MEDICO",SEGURIDAD:"SEGURIDAD",DOCENTE:"DOCENTE",JUSTICIA:"JUDICIAL",VIAL:"VIAL"};
 $("fJub").innerHTML=JUB.escalafones.map(e=>`<option value="${e}">${JNAME[e]}</option>`).join("");
-const J={e:null,a:null};
+const J={e:null,a:null,d:JP[0],h:JP[JP.length-1]};
+const jOpts=()=>JP.map(m=>`<option value="${m}">${labL(m)}</option>`).join("");$("fJD").innerHTML=jOpts();$("fJH").innerHTML=jOpts();
+$("fJD").onchange=e=>{J.d=e.target.value;if(J.h<=J.d)J.h=JP[Math.min(JP.indexOf(J.d)+1,JP.length-1)];if(J.h<=J.d)J.d=JP[JP.length-2];renderJ()};
+$("fJH").onchange=e=>{J.h=e.target.value;if(J.h<=J.d)J.d=JP[Math.max(JP.indexOf(J.h)-1,0)];renderJ()};
 const fillAct=()=>{const esc=J2E[J.e];$("fJAct").innerHTML=esc?CARGOS[esc].map((c,k)=>`<option value="${esc}|${k}">${escName(esc)} · ${c[0]}${c[1]?" ("+c[1]+")":""}</option>`).join(""):`<option value="">Sin cargo testigo equivalente</option>`;if(esc){if(!J.a||J.a.split("|")[0]!==esc)J.a=esc+"|0"}else J.a="";$("fJAct").value=J.a};
 $("fJub").onchange=e=>{J.e=e.target.value;J.a=null;fillAct();renderJ()};
 $("fJAct").onchange=e=>{J.a=e.target.value;renderJ()};
@@ -340,21 +341,20 @@ const JH=(m,e)=>JUB.data[m]?.[e]?.[1];
 function renderJ(){
   if(!J.e){J.e=E2J[S.esc]||"GENERAL";fillAct()}
   $("fJub").value=J.e;
-  const V=VARS[S.v],P=V.serie,js=JP.find(m=>m>=S.desde),je=[...JP].reverse().find(m=>m<=S.hasta);
+  $("fJD").value=J.d;$("fJH").value=J.h;
+  const V=VARS[S.v],P=V.serie,js=J.d,je=J.h;
   const [ae,ak]=(J.a||"|").split("|");
-  if(!js||!je||js>=je){$("jAviso").hidden=true;["j1","j2","j3","j4"].forEach(i=>$(i).textContent="–");$("j5").textContent="Sin datos de jubilaciones para el período elegido";$("s3").innerHTML="";$("jtbl").innerHTML="";$("jNote").textContent=`Hay datos de: ${JP.map(lab).join(", ")}.`;return}
+  
   const inf=P[je]/P[prev(js)]-1,h0=JH(js,J.e),h1=JH(je,J.e),nom=h1/h0-1,real=(1+nom)/(1+inf)-1;
   const a0=ae?W(js,ae,+ak,S.m):null,a1=ae?W(je,ae,+ak,S.m):null,anom=a0&&a1?a1/a0-1:null;
   $("j1").textContent=fmtP(nom*100);$("j1l").textContent=`Haber promedio ${JNAME[J.e]} · ${lab(js)} a ${lab(je)}`;
   $("j2").textContent=fmtP(inf*100);$("j2l").textContent=`${V.corto} · ${lab(js)} a ${lab(je)}, incluye ${lab(js)}`;
   $("j3").textContent=fmtP(real*100);
-  $("j4").textContent=anom==null?"–":fmtP(anom*100);$("j4l").textContent=anom==null?"Cargo testigo: sin dato en esos meses":`Cargo testigo ${S.m==="b"?"bruto":"neto"} · ${CARGOS[ae][+ak][0]}`;
+  $("j4box").hidden=anom==null;if(anom!=null){$("j4").textContent=fmtP(anom*100);$("j4l").textContent=`Cargo testigo ${S.m==="b"?"bruto":"neto"} · ${CARGOS[ae][+ak][0]} · ${lab(js)} a ${lab(je)}`}
+  $("lgJAw").hidden=anom==null;
   debCard("debJ",{quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
   const gap=anom==null?"":nom<anom?` Los activos del cargo elegido subieron ${fmtP(anom*100)}: la jubilación quedó ${Math.abs(((1+nom)/(1+anom)-1)*100).toFixed(1).replace(".",",")}% atrás.`:` La jubilación subió más que el cargo testigo elegido (${fmtP(anom*100)}).`;
   $("j5").textContent=`${JNAME[J.e]}: el haber promedio ${real<0?"perdió":"ganó"} ${Math.abs(real*100).toFixed(1).replace(".",",")}% contra ${V.corto} entre ${labL(js)} y ${labL(je)}.`;
-  const av=$("jAviso"),faltan=[js!==S.desde?labL(S.desde):null,je!==S.hasta?labL(S.hasta):null].filter(Boolean);
-  av.hidden=!faltan.length;
-  if(faltan.length)av.innerHTML=`<b>No hay dato de jubilaciones para ${faltan.map(esc).join(" ni ")}.</b> Esta solapa compara <b>${esc(labL(js))} → ${esc(labL(je))}</b>, los meses con informe de la Caja más cercanos al período elegido (la inflación y el cargo testigo se miden en esos mismos meses). Meses con dato: ${JP.map(lab).join(", ")}.`;
   $("jNote").textContent=gap.trim();
   $("lgJ").textContent=`Haber promedio · ${JNAME[J.e]}`;$("lgJA").textContent=ae?`${CARGOS[ae][+ak][0]} (${S.m==="b"?"bruto":"neto"})`:"Sin cargo testigo";$("lgJP").textContent=V.corto;
   chart3(js,je,ae,ak);
@@ -367,7 +367,7 @@ function chart3(js,je,ae,ak){
   const s=$("s3"),tip=$("t3"),Wd=s.clientWidth,H=s.clientHeight,narrow=Wd<520,P=VARS[S.v].serie;
   const ms=MONTHS.filter(m=>m>=prev(js)&&m<=je),ip=ms.map(m=>P[m]/P[prev(js)]*100);
   const h0=JH(js,J.e),jm=JP.filter(m=>m>=js&&m<=je),jv=jm.map(m=>JH(m,J.e)/h0*100);
-  const a0=ae?W(js,ae,+ak,S.m):null,am=a0?PER.filter(m=>m>=js&&m<=je):[],av=am.map(m=>W(m,ae,+ak,S.m)/a0*100);
+  const a0=ae&&W(je,ae,+ak,S.m)?W(js,ae,+ak,S.m):null,am=a0?PER.filter(m=>m>=js&&m<=je):[],av=am.map(m=>W(m,ae,+ak,S.m)/a0*100);
   const mx=Math.max(...ip,...jv,...av)*1.06,L=narrow?38:50,R=narrow?10:96,T=10,B=28;
   const x=m=>L+(Wd-L-R)*ms.indexOf(m)/Math.max(ms.length-1,1),y=v=>T+(H-T-B)*(1-v/mx);
   const step=Math.pow(10,Math.floor(Math.log10(mx/4)));const st=[1,2,2.5,5,10].map(f=>f*step).find(v=>mx/v<=6);
