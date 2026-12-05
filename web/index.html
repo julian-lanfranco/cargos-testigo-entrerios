@@ -115,7 +115,7 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
   <label >Desde<select id="fDesde"></select></label>
   <label >Hasta<select id="fHasta"></select></label>
   <label>Variable de comparación<select id="fVar"></select></label>
-  <label>Medida<span class="seg" id="fMed"><button data-v="n" aria-pressed="true">Neto</button><button data-v="b" aria-pressed="false">Bruto</button></span></label>
+  <label>Medida<span class="seg" id="fMed"><button data-v="n" aria-pressed="true">Líquido</button><button data-v="b" aria-pressed="false">Bruto</button></span></label>
 </div></nav>
 
 <style>
@@ -138,6 +138,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 .who .wk{font-size:13px;font-weight:700;color:#fff;background:var(--band);border-radius:6px;padding:3px 9px;align-self:center}
 .who strong{font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.15;color:var(--ink)}
 .who .wd{font-size:15px;color:var(--mute)}
+.hm{color:var(--band);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .nav{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:center}
 .nav button{font:inherit;font-size:26px;line-height:1;font-weight:700;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--band);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 .nav button:hover{background:var(--band);color:#fff}.nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -238,7 +239,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 <section class="band adv-only" style="padding-top:0"><div class="wrap">
   <h2>Metodología y fuentes</h2>
   <div class="meth">
-    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Por defecto se usa el <b>sueldo neto</b> o de bolsillo (E = bruto − aportes personales); en Avanzado se puede pasar al <b>bruto</b> (C = A + B). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
+    <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Por defecto se usa el <b>sueldo líquido</b> (neto o de bolsillo) (E = bruto − aportes personales); en Avanzado se puede pasar al <b>bruto</b> (C = A + B). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
     <p><b>IPC.</b> Índice de Precios al Consumidor de INDEC, nivel general, base diciembre 2016, tomado de la API de Series de Tiempo (<span id="ipcIds"></span>). Entre Ríos integra la región Pampeana del IPC. Último dato: <span id="ipcLast"></span>.</p>
     <p><b>¿Cuánto debería cobrar?</b> Es el sueldo (o haber) del mes «Desde» multiplicado por la inflación del período. La diferencia contra lo que cobra de verdad es lo que le falta por mes para empatar con la inflación; el aumento necesario es cuánto debería subir hoy para recuperar el poder de compra del inicio.</p><p><b>Cálculo.</b> La inflación del período <b>incluye la del mes «Desde»</b>: se mide del nivel de precios del mes anterior al nivel del mes «Hasta» (ej.: dic-23 a sep-26 = IPC sep-26 ÷ IPC nov-23 − 1 = 344,4% nacional). El salario se indexa a 100 en el mes «Desde». Variación real = (salario final ÷ salario inicial) ÷ (1 + inflación del período) − 1. El «salario de inicio actualizado» multiplica el sueldo del mes inicial por esa inflación.</p>
     <p><b>Datos a tener en cuenta.</b> En septiembre y diciembre de 2025 varios escalafones (General, Seguridad, Salud, Vial) figuran con montos idénticos. En Docente, septiembre 2023 supera a diciembre 2023. Se respetan los valores publicados.</p>
@@ -341,9 +342,9 @@ function chart2(){
 function debCard(id,o){
   const gap=o.w1-o.deb,mx=Math.max(o.w0,o.w1,o.deb),pc=v=>Math.max(v/mx*100,2).toFixed(1),need=o.deb/o.w1-1,ok=gap>=0;
   const row=(l,sm,v,col,miss)=>`<div class="bar"><span class="l">${l}<small>${sm}</small></span><span class="t"><span class="f" style="width:${pc(v)}%;background:${col}"></span>${miss&&miss>v?`<span class="miss" style="left:${pc(v)}%;width:${(miss/mx*100-v/mx*100).toFixed(1)}%" title="Lo que falta"></span>`:""}</span><span class="v">${fmt$(v)}</span></div>`;
-  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><span class="nb"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><small>anterior</small></span><span class="np"><span>${o.nav.i} de ${o.nav.n}</span></span><span class="nb"><button type="button" data-nav="1" aria-label="Siguiente ${esc(o.nav.lab)}">›</button><small>siguiente ${esc(o.nav.lab)}</small></span></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto debería cobrar si hubiese seguido la inflación?</h2>
+  $(id).innerHTML=`<div class="who"><span class="wk">${esc(o.wk)}</span><strong>${esc(o.who)}</strong>${o.wd?`<span class="wd">${esc(o.wd)}</span>`:""}${o.nav?`<span class="nav"><span class="nb"><button type="button" data-nav="-1" aria-label="${esc(o.nav.lab)} anterior">‹</button><small>anterior</small></span><span class="np"><span>${o.nav.i} de ${o.nav.n}</span></span><span class="nb"><button type="button" data-nav="1" aria-label="Siguiente ${esc(o.nav.lab)}">›</button><small>siguiente ${esc(o.nav.lab)}</small></span></span>`:""}</div><h2 style="font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--mute)">¿Cuánto debería cobrar ${o.med?`de <span class="hm">${esc(o.med)}</span> `:""}si hubiese seguido la inflación?</h2>
   <div class="bars">
-    ${row(`Cobraba en ${lab(o.d0)}`,`dato real`,o.w0,"var(--mute)")}
+    ${row(`Cobraba en ${lab(o.d0)}`,`${esc(o.que)}${o.med==="sueldo líquido"?" (de bolsillo)":""} · dato real`,o.w0,"var(--mute)")}
     ${row(`Debería cobrar en ${lab(o.d1)}`,`lo de ${lab(o.d0)} + ${o.V.corto} (${fmtP(o.inf*100)})`,o.deb,"var(--red)")}
     ${row(`Cobra en ${lab(o.d1)}`,`dato real (${fmtP((o.w1/o.w0-1)*100)})${ok?"":" · rayado: lo que falta"}`,o.w1,ok?"var(--blue)":"var(--teal)",o.deb)}
   </div>
@@ -352,7 +353,7 @@ function debCard(id,o){
 function render(){
   save();$("fEsc").value=S.esc;$("fCargo").value=S.k;$("fDesde").value=S.desde;$("fHasta").value=S.hasta;$("fVar").value=S.v;
   for(const b of $("fMed").children)b.setAttribute("aria-pressed",b.dataset.v===S.m);
-  const V=VARS[S.v],c=calc(S.esc,S.k),med=S.m==="b"?"bruto":"neto",nm=CARGOS[S.esc][S.k][0];
+  const V=VARS[S.v],c=calc(S.esc,S.k),med=S.m==="b"?"bruto":"líquido",nm=CARGOS[S.esc][S.k][0];
   const all=ESC.flatMap(e=>CARGOS[e].map((x,k)=>({e,k,nm:x[0],det:x[1],...calc(e,k)})));
   const lost=all.filter(r=>r.real<0).length;
   $("title").textContent=lost===all.length?`Los ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:lost===0?`Los ${all.length} cargos testigo le ganaron a la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`:`${lost} de ${all.length} cargos testigo perdieron contra la inflación entre ${labL(S.desde)} y ${labL(S.hasta)}`;
@@ -360,7 +361,7 @@ function render(){
   $("k2").textContent=fmtP(c.inf*100);$("k2l").textContent=`${V.corto} · ${lab(S.desde)} a ${lab(S.hasta)}, incluye ${lab(S.desde)}`;
   $("k3").textContent=fmtP(c.real*100);
   $("k4").textContent=(c.w1-c.hoy<0?"−":"+")+fmt$(Math.abs(c.w1-c.hoy));$("k4l").textContent=`Por mes, en ${lab(S.hasta)}: cobra ${fmt$(c.w1)} y debería cobrar ${fmt$(c.hoy)}`;
-  debCard("debA",{nav:{i:ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k)+1,n:ALLC.length,lab:"categoría"},wk:escName(S.esc),who:nm,wd:[CARGOS[S.esc][S.k][1],`sueldo ${med}`].filter(Boolean).join(" · "),quien:nm,que:`sueldo ${med}`,d0:S.desde,d1:S.hasta,w0:c.w0,w1:c.w1,deb:c.hoy,inf:c.inf,V});
+  debCard("debA",{med:S.m==="b"?"sueldo bruto":"sueldo líquido",nav:{i:ALLC.findIndex(x=>x[0]===S.esc&&x[1]===S.k)+1,n:ALLC.length,lab:"categoría"},wk:escName(S.esc),who:nm,wd:CARGOS[S.esc][S.k][1],quien:nm,que:`sueldo ${med}`,d0:S.desde,d1:S.hasta,w0:c.w0,w1:c.w1,deb:c.hoy,inf:c.inf,V});
   $("cTitle").textContent=`${nm}: salario ${med} contra ${V.corto}`;
   $("cSub").textContent=`Salario: base 100 = ${labL(S.desde)}. IPC: base 100 = ${labL(prev(S.desde))}, así la inflación incluye la de ${MESL[+S.desde.slice(5,7)-1]}. El salario es trimestral (puntos); el IPC, mensual. ${c.real<0?`Al cierre, el salario está ${Math.abs(c.real*100).toFixed(1).replace(".",",")}% por debajo de los precios.`:`Al cierre, el salario está ${(c.real*100).toFixed(1).replace(".",",")}% por encima de los precios.`}`;
   $("lgW").textContent=`Salario ${med} · ${nm}`;$("lgP").textContent=V.nombre;
@@ -402,13 +403,13 @@ function renderJ(){
   $("j1").textContent=fmtP(nom*100);$("j1l").textContent=`Haber promedio ${JNAME[J.e]} · ${lab(js)} a ${lab(je)}`;
   $("j2").textContent=fmtP(inf*100);$("j2l").textContent=`${V.corto} · ${lab(js)} a ${lab(je)}, incluye ${lab(js)}`;
   $("j3").textContent=fmtP(real*100);
-  $("j4box").hidden=anom==null;if(anom!=null){$("j4").textContent=fmtP(anom*100);$("j4l").textContent=`Cargo testigo ${S.m==="b"?"bruto":"neto"} · ${CARGOS[ae][+ak][0]} · ${lab(js)} a ${lab(je)}`}
+  $("j4box").hidden=anom==null;if(anom!=null){$("j4").textContent=fmtP(anom*100);$("j4l").textContent=`Cargo testigo ${S.m==="b"?"bruto":"líquido"} · ${CARGOS[ae][+ak][0]} · ${lab(js)} a ${lab(je)}`}
   $("lgJAw").hidden=anom==null;
-  debCard("debJ",{nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio de jubilaciones y pensiones",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
+  debCard("debJ",{med:"haber",nav:{i:JUB.escalafones.indexOf(J.e)+1,n:JUB.escalafones.length,lab:"escalafón"},wk:"Jubilaciones",who:`Escalafón ${JNAME[J.e]}`,wd:"haber promedio",quien:JNAME[J.e],que:"haber promedio",d0:js,d1:je,w0:h0,w1:h1,deb:h0*(1+inf),inf,V});
   const gap=anom==null?"":nom<anom?` Los activos del cargo elegido subieron ${fmtP(anom*100)}: la jubilación quedó ${Math.abs(((1+nom)/(1+anom)-1)*100).toFixed(1).replace(".",",")}% atrás.`:` La jubilación subió más que el cargo testigo elegido (${fmtP(anom*100)}).`;
   $("j5").textContent=`${JNAME[J.e]}: el haber promedio ${real<0?"perdió":"ganó"} ${Math.abs(real*100).toFixed(1).replace(".",",")}% contra ${V.corto} entre ${labL(js)} y ${labL(je)}.`;
   $("jNote").textContent=gap.trim();
-  $("lgJ").textContent=`Haber promedio · ${JNAME[J.e]}`;$("lgJA").textContent=ae?`${CARGOS[ae][+ak][0]} (${S.m==="b"?"bruto":"neto"})`:"Sin cargo testigo";$("lgJP").textContent=V.corto;
+  $("lgJ").textContent=`Haber promedio · ${JNAME[J.e]}`;$("lgJA").textContent=ae?`${CARGOS[ae][+ak][0]} (${S.m==="b"?"bruto":"líquido"})`:"Sin cargo testigo";$("lgJP").textContent=V.corto;
   chart3(js,je,ae,ak);
   const rows=JUB.escalafones.map(e=>{const a=JH(js,e),b=JH(je,e),n=b/a-1;return{e,a,b,n,r:(1+n)/(1+inf)-1}}).sort((x,y)=>y.r-x.r);
   $("jrT").textContent=`Todos los escalafones previsionales · ${lab(js)} a ${lab(je)}`;
@@ -460,7 +461,7 @@ function setView(v,scroll){if(!VIEWS.includes(v))v="activos";document.documentEl
   const A=$("debA"),Jc=$("debJ");if(v==="activos"){$("slotTop").append(A);$("slotJ").append(Jc)}else if(v==="jubilaciones"){$("slotTop").append(Jc);$("slotA").append(A)}else{$("slotA").append(A);$("slotJ").append(Jc)}
   for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===v);
   render();updCap(v);if(scroll)window.scrollTo({top:0})}
-function updCap(v){const V=VARS[S.v];$("cap").innerHTML=v==="activos"?`Sueldo ${S.m==="b"?"bruto":"neto"} · ${esc(labL(S.desde))} → ${esc(labL(S.hasta))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de cargo. Período, gráficos y ranking en <button type="button" data-go="avanzado">Avanzado</button>.`:v==="jubilaciones"?`Haber promedio de jubilaciones y pensiones · ${esc(labL(J.d))} → ${esc(labL(J.h))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de escalafón. Más detalle en <button type="button" data-go="avanzado">Avanzado</button>.`:""}
+function updCap(v){const V=VARS[S.v];$("cap").innerHTML=v==="activos"?`Sueldo ${S.m==="b"?"bruto":"líquido"} · ${esc(labL(S.desde))} → ${esc(labL(S.hasta))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de cargo. Período, gráficos y ranking en <button type="button" data-go="avanzado">Avanzado</button>.`:v==="jubilaciones"?`Haber promedio de jubilaciones y pensiones · ${esc(labL(J.d))} → ${esc(labL(J.h))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de escalafón. Más detalle en <button type="button" data-go="avanzado">Avanzado</button>.`:""}
 $("cap").onclick=e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go};
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(location.hash!=="#"+b.dataset.tab)location.hash=b.dataset.tab;else setView(b.dataset.tab,true)};
 window.addEventListener("hashchange",()=>setView(location.hash.slice(1),true));
