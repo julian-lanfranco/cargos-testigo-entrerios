@@ -36,7 +36,6 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .top .card{color:var(--ink);margin-top:24px}
 @media(max-width:600px){
  .top{padding-top:12px;padding-bottom:20px}
- .top .tabs .lg{display:none}
  .top .tabs{margin-bottom:10px}.top .tabs button{min-height:40px;font-size:14px}
  .top .kick{display:none}
  .top h1{font-size:19px;line-height:1.2}
@@ -54,31 +53,27 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .tabs button:hover{background:rgba(255,255,255,.12)}.tabs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tabs button[aria-selected=true]{background:#fff;color:var(--band)}
 @media(max-width:600px){.tabs{width:100%}.tabs button{flex:1;padding:0 8px;font-size:15px}}
-:root[data-view=activos] [data-view=jubilaciones],:root[data-view=jubilaciones] [data-view=activos],:root[data-view=jubilaciones] .act-only{display:none!important}
+:root:not([data-view=avanzado]) .adv-only,:root[data-view=avanzado] .simple-only{display:none!important}
+:root:not([data-view=avanzado]) body{background:var(--band);min-height:100vh}
+.cap{margin:14px 2px 0;font-size:14px;opacity:.9;line-height:1.5}.cap button{font:inherit;color:#fff;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-weight:700}
+#secJ .top{padding-bottom:28px}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis:has(#j4box[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.kpis:has(#j4box[hidden]){grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band top"><div class="wrap">
-  <div class="tabs" role="tablist" aria-label="Secciones"><button role="tab" data-tab="activos" aria-selected="true">Activos<span class="lg"> · cargos testigo</span></button><button role="tab" data-tab="jubilaciones" aria-selected="false">Jubilaciones<span class="lg"> y pensiones</span></button></div>
-  <div data-view="activos">
+  <div class="tabs" role="tablist" aria-label="Secciones"><button role="tab" data-tab="activos" aria-selected="true">Activos</button><button role="tab" data-tab="jubilaciones" aria-selected="false">Jubilaciones</button><button role="tab" data-tab="avanzado" aria-selected="false">Avanzado</button></div>
+  <div id="slotTop"></div>
+  <p class="cap simple-only" id="cap"></p>
+  <div class="adv-only">
   <p class="kick">Provincia de Entre Ríos · Cargos testigo frente a la inflación</p>
   <h1 id="title">Salarios de cargos testigo comparados con el IPC</h1>
-  <div class="card deb" id="debA"></div>
+  <div id="slotA"><div class="card deb" id="debA"></div></div>
   <div class="kpis">
     <div class="kpi"><b id="k1">–</b><span id="k1l">Aumento nominal del salario</span></div>
     <div class="kpi"><b id="k2">–</b><span id="k2l">Inflación (IPC) del período</span></div>
     <div class="kpi"><b id="k3">–</b><span>Variación real (poder de compra)</span></div>
     <div class="kpi"><b id="k4">–</b><span id="k4l">Diferencia por mes contra la inflación</span></div>
-  </div>
-  </div>
-  <div data-view="jubilaciones">
-  <p class="kick">Provincia de Entre Ríos · Haber promedio de la Caja de Jubilaciones frente a la inflación</p>
-  <h1 id="j5">Jubilaciones y pensiones frente a la inflación</h1>
-  <div class="card deb" id="debJ"></div>
-  <div class="kpis">
-    <div class="kpi"><b id="j1">–</b><span id="j1l">Aumento del haber promedio</span></div>
-    <div class="kpi"><b id="j2">–</b><span id="j2l">Inflación del período</span></div>
-    <div class="kpi"><b id="j3">–</b><span>Variación real del haber</span></div>
-    <div class="kpi" id="j4box"><b id="j4">–</b><span id="j4l">Aumento del cargo testigo activo</span></div>
   </div>
   </div>
 </div></header>
@@ -95,11 +90,11 @@ pre,.scroll{overflow-x:auto}.num{text-align:right;font-variant-numeric:tabular-n
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 @media(max-width:900px){.ctl{position:static}}
 </style>
-<nav class="band ctl" aria-label="Filtros"><div class="wrap">
-  <label class="act-only">Escalafón<select id="fEsc"></select></label>
-  <label class="wide act-only">Cargo<select id="fCargo"></select></label>
-  <label class="act-only">Desde<select id="fDesde"></select></label>
-  <label class="act-only">Hasta<select id="fHasta"></select></label>
+<nav class="band ctl adv-only" aria-label="Filtros"><div class="wrap">
+  <label >Escalafón<select id="fEsc"></select></label>
+  <label class="wide">Cargo<select id="fCargo"></select></label>
+  <label >Desde<select id="fDesde"></select></label>
+  <label >Hasta<select id="fHasta"></select></label>
   <label>Variable de comparación<select id="fVar"></select></label>
   <label>Medida<span class="seg" id="fMed"><button data-v="b" aria-pressed="true">Bruto</button><button data-v="n" aria-pressed="false">Neto</button></span></label>
 </div></nav>
@@ -115,7 +110,7 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
-<div data-view="activos">
+<div class="adv-only">
 
 <style>
 .deb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,16.5em);gap:18px 28px;align-items:center;margin-bottom:18px}
@@ -194,7 +189,18 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
 @media(max-width:700px){.jk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 </style>
-<section class="band jub" data-view="jubilaciones"><div class="wrap">
+<section class="adv-only" id="secJ"><div class="band top"><div class="wrap">
+  <p class="kick">Provincia de Entre Ríos · Haber promedio de la Caja de Jubilaciones frente a la inflación</p>
+  <h1 id="j5">Jubilaciones y pensiones frente a la inflación</h1>
+  <div id="slotJ"><div class="card deb" id="debJ"></div></div>
+  <div class="kpis">
+    <div class="kpi"><b id="j1">–</b><span id="j1l">Aumento del haber promedio</span></div>
+    <div class="kpi"><b id="j2">–</b><span id="j2l">Inflación del período</span></div>
+    <div class="kpi"><b id="j3">–</b><span>Variación real del haber</span></div>
+    <div class="kpi" id="j4box"><b id="j4">–</b><span id="j4l">Aumento del cargo testigo activo</span></div>
+  </div>
+  </div></div>
+<div class="band jub"><div class="wrap">
   <p class="sub">Haber promedio de jubilaciones y pensiones por escalafón (Caja de Jubilaciones y Pensiones de Entre Ríos). Solo se pueden elegir meses con informe publicado por la Caja.</p>
   <div class="jctl"><label>Escalafón previsional<select id="fJub"></select></label><label style="flex-basis:170px">Desde<select id="fJD"></select></label><label style="flex-basis:170px">Hasta<select id="fJH"></select></label><label>Comparar con el cargo testigo<select id="fJAct"></select></label></div>
   <div class="card">
@@ -207,9 +213,9 @@ svg text{font-family:Archivo,sans-serif;font-size:12px;fill:var(--mute)}
     <h2 style="font-size:clamp(19px,2.2vw,24px)" id="jrT">Todos los escalafones previsionales</h2>
     <div class="scroll"><table class="tbl" id="jtbl"></table></div>
   </div>
-</div></section>
+</div></div></section>
 <style>.meth{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}.meth p{margin:0 0 12px;break-inside:avoid}.meth b{color:var(--ink)}a{color:var(--blue)}details{margin-top:14px}</style>
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band adv-only" style="padding-top:0"><div class="wrap">
   <h2>Metodología y fuentes</h2>
   <div class="meth">
     <p><b>Cargos testigo.</b> Liquidaciones modelo que publica el Ministerio de Economía de Entre Ríos (Dirección General de Ajustes y Liquidaciones) para marzo, junio, septiembre y diciembre. Se toma el <b>sueldo bruto</b> (C = A + B) y el <b>neto</b> (E = C − aportes). Cada cargo mantiene categoría, antigüedad y carga horaria fijas en toda la serie, así que su evolución mide la política salarial y no cambios de composición.</p>
@@ -426,10 +432,13 @@ $("ipcIds").textContent=Object.values(VARS).map(v=>v.id).join(", ");$("ipcLast")
 if(!ESC.includes(S.esc))S.esc="GENERAL";if(!PER.includes(S.desde))S.desde="2023-12";if(!PER.includes(S.hasta))S.hasta=PER[PER.length-1];if(!VARS[S.v])S.v="ipc_nacional";
 fillCargo();
 // ===== Solapas =====
-const VIEWS=["activos","jubilaciones"];
+const VIEWS=["activos","jubilaciones","avanzado"];
 function setView(v,scroll){if(!VIEWS.includes(v))v="activos";document.documentElement.dataset.view=v;
+  const A=$("debA"),Jc=$("debJ");if(v==="activos"){$("slotTop").append(A);$("slotJ").append(Jc)}else if(v==="jubilaciones"){$("slotTop").append(Jc);$("slotA").append(A)}else{$("slotA").append(A);$("slotJ").append(Jc)}
   for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===v);
-  render();if(scroll)window.scrollTo({top:0})}
+  render();updCap(v);if(scroll)window.scrollTo({top:0})}
+function updCap(v){const V=VARS[S.v];$("cap").innerHTML=v==="activos"?`Sueldo ${S.m==="b"?"bruto":"neto"} · ${esc(labL(S.desde))} → ${esc(labL(S.hasta))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de cargo. Período, gráficos y ranking en <button type="button" data-go="avanzado">Avanzado</button>.`:v==="jubilaciones"?`Haber promedio de jubilaciones y pensiones · ${esc(labL(J.d))} → ${esc(labL(J.h))} · comparado con ${esc(V.corto)}. Usá las flechas para pasar de escalafón. Más detalle en <button type="button" data-go="avanzado">Avanzado</button>.`:""}
+$("cap").onclick=e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go};
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(location.hash!=="#"+b.dataset.tab)location.hash=b.dataset.tab;else setView(b.dataset.tab,true)};
 window.addEventListener("hashchange",()=>setView(location.hash.slice(1),true));
 setView(location.hash.slice(1),false);
